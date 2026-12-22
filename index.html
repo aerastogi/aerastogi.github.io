@@ -3,20 +3,449 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Abhishek Rastogi | Personal Website</title>
+
+    <meta name="description" content="Abhishek Rastogi's Learning Workspace: practical insights, technical discoveries, project experiences, challenges, solutions, and lessons learned.">
+
+    <title>Abhishek Rastogi | My Learning Workspace</title>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --navy: #14213d;
+            --text: #334155;
+            --muted: #64748b;
+            --background: #f8fafc;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--text);
+            background: var(--background);
+            line-height: 1.8;
+        }
+
+        header {
+            background: var(--white);
+            padding: 18px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--navy);
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 22px;
+        }
+
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #14213d, #2563eb);
+            color: white;
+            text-align: center;
+            padding: 100px 20px 110px;
+        }
+
+        .hero h1 {
+            font-size: clamp(34px, 5vw, 54px);
+            margin: 0 0 15px;
+            line-height: 1.2;
+        }
+
+        .hero .name {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            opacity: 0.95;
+        }
+
+        .hero .tagline {
+            font-size: clamp(17px, 2.5vw, 23px);
+            font-weight: 300;
+            letter-spacing: 1px;
+            margin: 0;
+            color: #dbeafe;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: auto;
+            padding: 65px 24px;
+        }
+
+        .intro {
+            background: white;
+            border-radius: 18px;
+            padding: 48px;
+            margin-top: -55px;
+            position: relative;
+            box-shadow: 0 12px 35px rgba(15,23,42,0.08);
+        }
+
+        .intro h2 {
+            color: var(--navy);
+            font-size: 30px;
+            margin-top: 0;
+        }
+
+        .intro p {
+            font-size: 17px;
+            margin-bottom: 22px;
+        }
+
+        .highlight {
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        .section-title {
+            color: var(--navy);
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 12px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--muted);
+            max-width: 650px;
+            margin: 0 auto 38px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(15,23,42,0.05);
+            border-top: 4px solid var(--primary);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: var(--navy);
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .card p {
+            color: var(--muted);
+            font-size: 15px;
+            margin-bottom: 0;
+        }
+
+        .closing {
+            background: #eaf2ff;
+            text-align: center;
+            padding: 65px 24px;
+        }
+
+        .closing h2 {
+            color: var(--navy);
+            font-size: 30px;
+        }
+
+        .closing p {
+            max-width: 650px;
+            margin: auto;
+            font-size: 17px;
+        }
+
+        footer {
+            background: var(--navy);
+            color: #cbd5e1;
+            text-align: center;
+            padding: 25px;
+            font-size: 14px;
+        }
+
+        footer a {
+            color: #bfdbfe;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                justify-content: center;
+                text-align: center;
+            }
+
+            nav {
+                justify-content: center;
+            }
+
+            .hero {
+                padding: 75px 20px 95px;
+            }
+
+            .intro {
+                padding: 30px 24px;
+            }
+
+            .intro h2 {
+                font-size: 26px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 50px 20px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-    <h1>Welcome to My Website</h1>
 
-    <h2>Abhishek Rastogi</h2>
+    <!-- Navigation -->
+    <header>
+        <a href="#home" class="logo">Abhishek Rastogi</a>
 
-    <p>
-        Welcome to my Learning Workspace.
-    </p>
+        <nav aria-label="Main navigation">
+            <a href="#home">Home</a>
+            <a href="#about">About</a>
+            <a href="#explore">Explore</a>
+            <a href="#closing">My Philosophy</a>
+        </nav>
+    </header>
 
-    <p>
-        This website will showcase my professional experience,
-        technical articles, projects, and insights.
-    </p>
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="name">Abhishek Rastogi</div>
+
+        <h1>Welcome to My Learning Workspace!</h1>
+
+        <p class="tagline">
+            Learning. Exploring. Experimenting. Sharing.
+        </p>
+    </section>
+
+    <!-- Introduction -->
+    <main>
+        <div class="container" id="about">
+
+            <section class="intro">
+
+                <h2>Hello, I'm Abhishek Rastogi!</h2>
+
+                <p>
+                    Welcome to my little corner of the internet,
+                    where curiosity meets experience and learning
+                    never really stops.
+                </p>
+
+                <p>
+                    Over the years, I've had the opportunity to work
+                    on different projects, explore new technologies,
+                    tackle interesting challenges, and discover
+                    solutions along the way.
+                </p>
+
+                <p>
+                    Some things worked beautifully, others required
+                    a few attempts, and a few taught me more than
+                    I initially expected!
+                </p>
+
+                <p>
+                    This space is where I bring those experiences
+                    together.
+                </p>
+
+                <p>
+                    Here, I'll share practical insights, technical
+                    discoveries, project experiences, challenges
+                    I've encountered, solutions that worked,
+                    and lessons learned along the way.
+                </p>
+
+                <p class="highlight">
+                    The idea is simple: Learn something.
+                    Try it out. Figure it out. Share it.
+                </p>
+
+                <p>
+                    If something here helps you solve a problem,
+                    discover a new approach, or simply sparks
+                    an idea, then this workspace has served
+                    its purpose.
+                </p>
+
+                <p class="highlight">
+                    Let's keep learning, one experience at a time!
+                </p>
+
+            </section>
+
+        </div>
+
+        <!-- Explore Section -->
+        <section class="container" id="explore">
+
+            <h2 class="section-title">
+                Explore My Learning Workspace
+            </h2>
+
+            <p class="section-subtitle">
+                A growing collection of experiences, discoveries,
+                practical solutions, and lessons worth sharing.
+            </p>
+
+            <div class="cards">
+
+                <article class="card">
+                    <h3>Lessons Learned</h3>
+
+                    <p>
+                        Reflections and practical insights
+                        gathered from projects, experiences,
+                        and everyday problem-solving.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <h3>Challenges & Solutions</h3>
+
+                    <p>
+                        Real-world challenges, the approaches
+                        explored, and the solutions that
+                        helped move things forward.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <h3>Technical Explorations</h3>
+
+                    <p>
+                        Discoveries, experiments, emerging
+                        technologies, and interesting
+                        things learned along the way.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <h3>Projects & Experiences</h3>
+
+                    <p>
+                        Experiences from different projects,
+                        including practical approaches,
+                        observations, and useful takeaways.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <h3>Articles & Insights</h3>
+
+                    <p>
+                        Technical articles, knowledge-sharing
+                        posts, and ideas developed through
+                        hands-on learning.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <h3>Ideas & Reflections</h3>
+
+                    <p>
+                        Thoughts, perspectives, and ideas
+                        that encourage curiosity and
+                        continuous improvement.
+                    </p>
+                </article>
+
+            </div>
+
+        </section>
+
+        <!-- Closing Section -->
+        <section class="closing" id="closing">
+
+            <h2>Learn. Apply. Share. Grow.</h2>
+
+            <p>
+                I believe learning becomes more meaningful
+                when we put it into practice and share
+                what we've discovered with others.
+            </p>
+
+            <br>
+
+            <p>
+                This workspace will continue to evolve
+                as I explore new ideas, encounter new
+                challenges, and learn new things.
+            </p>
+
+            <br>
+
+            <p>
+                <strong>
+                    Because knowledge becomes even more
+                    valuable when shared.
+                </strong>
+            </p>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>
+            &copy; <span id="year"></span> Abhishek Rastogi
+            | My Learning Workspace
+        </p>
+
+        <p>
+            Built with curiosity. Shared with purpose.
+        </p>
+    </footer>
+
+    <script>
+        document.getElementById("year").textContent =
+            new Date().getFullYear();
+    </script>
+
 </body>
 </html>
