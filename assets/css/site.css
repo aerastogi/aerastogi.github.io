@@ -609,8 +609,14 @@ ol.steps > li > :last-child { margin-bottom: 0; }
 .shot-img figcaption {
   margin-top: 9px; font-size: .84rem; color: var(--ink-soft); line-height: 1.5;
 }
-.shot-img.wide { width: min(100vw - 48px, 1040px); margin-left: calc(50% - min(50vw - 24px, 520px)); }
-@media (max-width: 1100px) { .shot-img.wide { width: 100%; margin-left: 0; } }
+/* .wide used to break out of the text column and centre on the viewport. That
+   cannot work here: .doc is a 236px rail + gap + text column, so the column is
+   not centred in the window and `50%` resolved against the wrong box — the
+   image came out oversized and off-centre on screens above 1100px. The column
+   already ends at the page margin, so there is nowhere to expand into. The
+   class is kept so wide=True stays valid in kit.shot, but it now simply fills
+   the column like any other screenshot. */
+.shot-img.wide { width: 100%; margin-left: 0; }
 
 /* --- the placeholder shown until that file exists --- */
 .shot .drop {
