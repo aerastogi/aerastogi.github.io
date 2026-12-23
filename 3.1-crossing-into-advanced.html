@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Advanced Mode: The day I had to retract “impossible” · Learning Workspace</title>
+<meta name="description" content="Crossing from Express into Advanced mode — what an extension can actually reach, the belief that nearly closed off a working solution, and what you take on the moment you cross the">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t3)" data-slug="crossing-into-advanced">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 3</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#redwood-advanced">Advanced Redwood</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Advanced Mode: The day I had to retract “impossible”</h1>
+      <p class="lede">Crossing from Express into Advanced mode — what an extension can actually reach, the belief that nearly closed off a working solution, and what you take on the moment you cross the line.</p>
+      <div class="doc-meta"><span class="chip mode-advanced">Advanced</span><span class="chip risk-medium">Upgrade risk: medium</span><span class="chip aud">Technical</span></div>
+      <div class="story-meta"><span>⏱ 7 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>What an extension is, and how it gets onto someone else's page</a></li><li><a href="#s1"><span class="n">02</span>“Your extension only reaches your own pages”</a></li><li><a href="#s2"><span class="n">03</span>One line of JavaScript disproved it</a></li><li><a href="#s3"><span class="n">04</span>How an extension actually attaches</a></li><li><a href="#s4"><span class="n">05</span>What you own the moment you cross the line</a></li></ol></nav>
+    
+<p class="opener">I had concluded, in writing, that the fix was <em>not possible in-house</em>. The reasoning
+was sound. The conclusion was wrong, and I found out because somebody went ahead and built it anyway.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">What an extension is, and how it gets onto someone else's page<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>Everything in this track depends on one mechanism. If it is not clear, none of the stories will
+land &#8212; so here it is in plain terms.</p>
+<p>Oracle's Redwood HCM screens are pages inside an Oracle Visual Builder application that Oracle owns.
+You cannot edit it. What you can do is create <strong>your own</strong> Visual Builder application, which
+Oracle calls an extension, and register it against Oracle's. At runtime both are loaded into the same
+browser page.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Visual Builder (VB)</dt><dd>Oracle's low-code application platform. Redwood HCM pages are built in it. You get a visual designer over what is, underneath, a normal JavaScript web application.</dd><dt>Extension</dt><dd>Your application, sitting alongside Oracle's. It does not replace or modify Oracle's code &#8212; it attaches to it. This is the only supported shape for custom work.</dd><dt>Event listener</dt><dd>The attachment point. You say &#8220;when this delivered page is entered, run my code&#8221;. Page entry is the usual hook.</dd><dt>Action chain</dt><dd>What your code is. A declarative sequence of steps &#8212; assign a variable, call a REST service, show a message &#8212; with a JavaScript step available wherever declarative runs out.</dd><dt>The DOM</dt><dd>The browser's live tree of elements for the page currently on screen. One page, one DOM, shared by every bit of code running in it. Remember that last part.</dd></dl></div>
+<p>That final definition is doing more work than it appears to, and the story below is about how
+badly I underestimated it &#8212; to the point of writing &#8220;not possible&#8221; in a report.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The belief</span>
+<h2 id="s1">“Your extension only reaches your own pages”<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>The reasoning went like this. Your Visual Builder extension is a separate application. Oracle's delivered
+pages belong to Oracle's applications. Therefore JavaScript running in your extension is scoped to your own
+app — it cannot reach into a delivered page and change a delivered component.</p>
+
+<p>It sounds right. Modern platforms isolate things, and that isolation is usually the point. I wrote a
+conclusion on that basis: the issue was not fixable in-house, and the only route was a vendor support
+request.</p>
+
+<div class="choose">
+<p class="q">How would you settle whether an extension can reach a delivered component?</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>Read the extensibility documentation carefully</span></button>
+<button class="opt" data-right="0"><span class="mk">B</span><span>Ask in a community forum</span></button>
+<button class="opt" data-right="1"><span class="mk">C</span><span>Attach a listener to the delivered page and try it</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>C.</b> It is a ten-minute experiment with a definitive answer. I had reasoned about it for considerably
+longer than ten minutes.</p>
+</div>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The retraction</span>
+<h2 id="s2">One line of JavaScript disproved it<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>An action chain attached to the delivered page, running on page entry, executed this:</p>
+
+<div class="codeblock"><span class="lang">from an action chain on a delivered page</span><pre><code>document.querySelector("#datagrid")</code></pre></div>
+
+<p>It returned the delivered grid. Not a copy, not a wrapper — the actual component, with its live properties,
+ready to be written to.</p>
+
+<p class="pull">The extension does not run in a sandbox. It runs <em>in the page</em>.
+<small>Your action chains share one document with everything Oracle rendered. If you can select it, you can
+touch it.</small></p>
+
+<p>So I retracted the conclusion in the project log, explicitly, with the reasoning — because a wrong
+conclusion that quietly disappears is worse than one that is corrected in public. And the consequences went
+further than one issue: it meant a second problem, previously parked as impossible, suddenly had a delivery
+path too.</p>
+
+<div class="note warn"><span class="nt">The methodological lesson</span>
+<p>I had reasoned my way to “impossible” from a plausible architectural assumption, and the assumption was
+never tested. The cost was not the wrong answer — it was the <em>weeks of alternatives</em> explored because
+the real option had been ruled out on a hunch.</p>
+<p>If a conclusion closes off an entire solution space, that conclusion deserves an experiment before it
+goes in a report.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The mechanism</span>
+<h2 id="s3">How an extension actually attaches<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+
+<figure class="dia">
+<svg viewBox="0 0 680 230" role="img" aria-label="An extension attaching an event listener to a delivered page, whose action chain then reaches components in the shared document">
+  <rect class="bx" x="24" y="24" width="250" height="170" rx="10"/>
+  <text x="44" y="50" font-size="13.5" font-weight="600">Your extension</text>
+  <rect x="44" y="64" width="210" height="34" rx="5" fill="none" stroke="var(--line)"/>
+  <text x="56" y="85" font-size="11.5" class="dim">Event listener: page enter</text>
+  <rect x="44" y="106" width="210" height="34" rx="5" fill="none" stroke="var(--line)"/>
+  <text x="56" y="127" font-size="11.5" class="dim">Action chain (JS)</text>
+  <rect x="44" y="148" width="210" height="34" rx="5" fill="none" stroke="var(--line)"/>
+  <text x="56" y="169" font-size="11.5" class="dim">Your variables, your logic</text>
+
+  <path class="ln" d="M274 123 C 320 123, 330 110, 372 110" stroke="var(--tc)" stroke-width="2"/>
+  <polygon points="372,106 382,110 372,114" fill="var(--tc)"/>
+  <text x="328" y="100" font-size="11" text-anchor="middle" fill="var(--tc)" font-weight="600">same document</text>
+
+  <rect class="bx" x="382" y="24" width="274" height="170" rx="10"/>
+  <text x="402" y="50" font-size="13.5" font-weight="600">Oracle's delivered page</text>
+  <rect x="402" y="64" width="234" height="34" rx="5" fill="var(--bg-elev)" stroke="var(--line)"/>
+  <text x="414" y="85" font-size="11.5" class="dim">RUX regions</text>
+  <rect x="402" y="106" width="234" height="34" rx="5" fill="var(--accent-wash)" stroke="var(--tc)"/>
+  <text x="414" y="127" font-size="11.5" font-weight="600">&lt;oj-data-grid id="datagrid"&gt;</text>
+  <rect x="402" y="148" width="234" height="34" rx="5" fill="var(--bg-elev)" stroke="var(--line)"/>
+  <text x="414" y="169" font-size="11.5" class="dim">Delivered action chains</text>
+</svg>
+<figcaption>Two applications, one document. That is the whole mechanism — and the whole risk.</figcaption>
+</figure>
+
+<ol class="steps">
+<li><b>Create an extension</b><p>Never edit the delivered application. You create your own alongside it.</p></li>
+<li><b>Open the delivered page in your extension</b><p>You get the delivered page as something you can attach
+to, not something you can rewrite.</p></li>
+<li><b>Add an event listener</b><p>Page entry is the usual hook — your code runs when a user opens the page.</p></li>
+<li><b>Write an action chain</b><p>Declarative steps, with a JavaScript action where declarative runs out. This
+is where the real work happens.</p></li>
+</ol>
+</section>
+
+<section class="scene">
+<span class="beat">The bill</span>
+<h2 id="s4">What you own the moment you cross the line<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>“It is possible” and “it is a good idea” are separate questions, and the second one has a price list.</p>
+
+<table>
+<thead><tr><th>You now own</th><th>What that means in practice</th></tr></thead>
+<tbody>
+<tr><td><b>Quarterly revalidation</b></td><td>Every update, forever. Your extension binds to things Oracle ships and can change.</td></tr>
+<tr><td><b>Silent breakage</b></td><td>The worst property of all. A restyle or a renamed internal does not throw an error — your change simply stops happening and nobody notices.</td></tr>
+<tr><td><b>A weaker support position</b></td><td>Advanced mode is documented as unsupported for HCM. That shapes any conversation about who fixes what.</td></tr>
+<tr><td><b>Page-entry-only behaviour</b></td><td>Your chain runs when the page loads. An in-page re-render can discard what you did, and there is no clean hook to redo it.</td></tr>
+<tr><td><b>Translation gaps</b></td><td>Text your code injects bypasses the product's translation machinery entirely.</td></tr>
+</tbody>
+</table>
+
+<p class="pull">Technical feasibility was never the hard part. Deciding whether to use it was.</p>
+
+<p>So the rule I settled on: <strong>cross the line only when the supported layers genuinely cannot meet the
+requirement, say so in writing, and make it a business decision rather than a technical one.</strong> The next
+five stories are what happens after you cross.</p>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>A Visual Builder extension runs in the same document as the delivered page. <code>document.querySelector</code> reaches delivered components.</li><li>A conclusion that closes off an entire solution space deserves an experiment before it goes in a report.</li><li>Retract wrong conclusions explicitly and in writing. A quietly vanished conclusion is worse than a corrected one.</li><li>Crossing into Advanced mode buys you capability and a permanent bill: revalidation, silent breakage, a weaker support position, page-entry-only behaviour, and no translation.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

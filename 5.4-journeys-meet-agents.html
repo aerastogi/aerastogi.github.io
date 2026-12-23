@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Journeys + Agents: Where the agent meets the journey · Learning Workspace</title>
+<meta name="description" content="Connecting an agent to an HCM journey — task triggering, using an attachment as the hand-off mechanism, and the silent failure that completed a task while losing the payload.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t5)" data-slug="journeys-meet-agents">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 5</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#hcm-ai-detail">Oracle HCM AI in Detail</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Journeys + Agents: Where the agent meets the journey</h1>
+      <p class="lede">Connecting an agent to an HCM journey — task triggering, using an attachment as the hand-off mechanism, and the silent failure that completed a task while losing the payload.</p>
+      <div class="doc-meta"><span class="chip mode-other">AI Agent Studio</span><span class="chip mode-config">Journeys</span><span class="chip risk-medium">Integration</span></div>
+      <div class="story-meta"><span>⏱ 7 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>Why an agent needs a journey at all</a></li><li><a href="#s1"><span class="n">02</span>There is no server-side store</a></li><li><a href="#s2"><span class="n">03</span>The attachment as the hand-off</a></li><li><a href="#s3"><span class="n">04</span>The attach failed and the task completed anyway</a></li><li><a href="#s4"><span class="n">05</span>Knowing who you are and where you came from</a></li></ol></nav>
+    
+<p class="opener">An agent that gathers a request is only half a process. The other half is approval, and
+approval in HCM lives in journeys and workflows. Joining them up surfaced the most fundamental constraint in
+the whole build.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">Why an agent needs a journey at all<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>An agent can gather, reason and write. What it cannot do is be accountable &#8212; and most HCM
+processes require a named human to approve something, with a record of who and when. That is what the
+journey is for, and the hand-off between the two is where the design difficulty lives.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Journey (Checklist)</dt><dd>An assigned sequence of tasks with an owner, due dates and completion tracking. The accountable, auditable part of the process.</dd><dt>The hand-off</dt><dd>The agent does the work, then creates a journey task for a person to approve. From that moment the process is in the journey's hands, not the agent's.</dd><dt>No server-side store</dt><dd>The constraint that shapes everything. There is no scratch space where the agent can leave context for the approval step to pick up later.</dd><dt>Therefore: carry it on the task</dt><dd>Everything the approver needs to decide must travel on the task itself. If it is not on the task, it is not available &#8212; and the approver cannot ask the agent.</dd><dt>The design consequence</dt><dd>You must decide, up front, exactly what an approver needs to see. Getting that wrong is not a cosmetic defect; it makes the approval undecidable.</dd></dl></div>
+<p>That constraint is unglamorous and it governs the entire design. Here is what it forced.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The constraint</span>
+<h2 id="s1">There is no server-side store<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>The requirement was ordinary: an approver should open the request, read it, and approve it. The finding
+was not.</p>
+
+<p><strong>There is no persistence layer behind the app.</strong> The agent assembles a request in the course
+of a conversation. When the conversation ends, there is no record sitting on a server that an approver can
+open. There is no “the request” to retrieve.</p>
+
+<p class="pull">An approver cannot open the request. There is no request — only what you carried with you.
+<small>That is a design constraint, not a bug, and it shapes everything downstream.</small></p>
+
+<div class="choose">
+<p class="q">The approver needs to see what was requested. There is no store. What do you do?</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>Build a store — a custom object to persist the request</span></button>
+<button class="opt" data-right="1"><span class="mk">B</span><span>Carry the whole request with the approval as an attachment</span></button>
+<button class="opt" data-right="0"><span class="mk">C</span><span>Have the approver re-run the agent to see the data</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>B.</b> If there is nowhere to put it, carry it. The agent produces a structured extract and attaches it
+to the journey task. The approver opens the task and sees the extract. After approval, the loader reads the
+<em>same attachment</em> and writes it to HCM.</p>
+<p>A is a bigger build in a different layer, with its own lifecycle and security. C does not work — re-running
+a conversational gathering process does not reproduce the same request.</p>
+</div>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The mechanism</span>
+<h2 id="s2">The attachment as the hand-off<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+
+<ol class="steps">
+<li><b>The agent produces a structured extract</b>
+<p>A defined, parseable format with a header row. Not prose — this is a contract between two workflows, and
+it is read by a machine at the other end.</p></li>
+<li><b>It attaches the extract to the journey task</b>
+<p>Which required establishing that attachments could be written and read back programmatically. That was
+settled with a probe before anything was designed around it — the same probe-first discipline as Track 3.</p></li>
+<li><b>The approver opens the task and reviews it</b>
+<p>Standard journey approval. Nothing custom.</p></li>
+<li><b>On approval, the loader reads the attachment back</b>
+<p>Parses it, resolves names to identifiers, validates, and <strong>dry runs by default</strong>. Writing to
+HCM is the last thing it does, and only when explicitly asked.</p></li>
+</ol>
+
+<div class="note win"><span class="nt">Dry run by default</span>
+<p>Worth stating as a principle. Any agent that writes to production data should default to telling you what
+it <em>would</em> do. The cost is one extra confirmation step. The alternative is a language-mediated process
+writing employment records on its first attempt.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The silent failure</span>
+<h2 id="s3">The attach failed and the task completed anyway<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>The worst bug in the build, and the one most worth learning from.</p>
+
+<p>The submit handler did two things: attach the extract to the task, then complete the task. The attach
+failed <strong>silently</strong> — a content-type problem — and the handler went on to complete the task
+regardless.</p>
+
+<div class="vs">
+<div class="bad"><h5>The resulting state</h5>
+<ul><li>The task is complete</li><li>The approval has moved on</li><li><strong>The payload does not exist</strong></li>
+<li>Nothing anywhere reports an error</li></ul>
+<p class="muted small">A process that has visibly succeeded and lost its content.</p></div>
+<div class="good"><h5>The fix</h5>
+<ul><li>Attach</li><li><strong>Verify the attachment is readable</strong></li><li>Only then complete the task</li>
+<li>Otherwise fail loudly and leave the task open</li></ul></div>
+</div>
+
+<p class="pull">Never complete the step that proves success until you have verified the thing it is claiming
+success for.<small>An open task with an error is recoverable. A completed task with no payload is not.</small></p>
+
+<p>Note the shape. This is the same failure signature as the silent property writes in <a class="xref" href="3.3-silent-property-failure.html">Track 3</a> — an operation
+that reports nothing and achieves nothing, with a subsequent step that assumes it worked. Different platform,
+different decade of technology, identical lesson: <strong>verify the effect, not the call.</strong></p>
+
+<details class="reveal"><summary>Two smaller findings from the same area</summary>
+<div class="reveal-body">
+<ul>
+<li><strong>Clean up your probes.</strong> Testing attachment behaviour leaves attachments behind. Confirming
+that deletion works is part of the probe, not an afterthought — otherwise your test data is in somebody's
+live journey.</li>
+<li><strong>Launching a loader needs its own home.</strong> For a journey task to open the loader, the loader
+had to be wrapped in its own app. An agent is not automatically something a task can point at.</li>
+</ul>
+</div></details>
+</section>
+
+<section class="scene">
+<span class="beat">Context</span>
+<h2 id="s4">Knowing who you are and where you came from<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>Two smaller problems that are worth anticipating because they look trivial and are not.</p>
+
+<p>First, <strong>identifying the current user</strong>. An obvious approach is to read a parameter from the
+URL. I added a probe for exactly that and it came back empty — the parameter was not there. A proper lookup
+was needed instead. Cheap to establish with a probe, expensive to design around and then discover.</p>
+
+<p>Second, <strong>there is no back navigation</strong>. The navigation action cannot return to the app it is
+already in, and there is no in-app back. A “return to the previous screen” button was removed from the design
+rather than faked, because a button that silently does nothing is worse than no button.</p>
+
+<div class="note warn"><span class="nt">The recurring shape</span>
+<p>Both of these are the same category: <em>an assumption about the runtime that is cheap to test and
+expensive to assume</em>. The URL carries the user. Navigation can go back. Neither held.</p>
+<p>Probe the runtime assumptions before the design depends on them. It is the single highest-return habit in
+this entire site.</p>
+</div>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>There is no server-side store behind an agent app. If an approver must see it, the data has to travel with the approval.</li><li>An attachment on the journey task is a workable hand-off: the agent writes it, the approver reads it, the loader consumes it.</li><li>Default any agent that writes production data to a dry run.</li><li>Never complete a step that signals success before verifying the operation it depends on actually worked.</li><li>Probe runtime assumptions — current user, navigation, attachment read-back — before designing around them.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building an Agentic App: Building a request workspace, end to end · Learning Workspace</title>
+<meta name="description" content="A real custom agentic application built in AI Agent Studio — the design, the four bugs that taught me the most, and the single most useful prompt-engineering lesson I have learned.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t5)" data-slug="building-a-request-workspace">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 5</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#hcm-ai-detail">Oracle HCM AI in Detail</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Building an Agentic App: Building a request workspace, end to end</h1>
+      <p class="lede">A real custom agentic application built in AI Agent Studio — the design, the four bugs that taught me the most, and the single most useful prompt-engineering lesson I have learned.</p>
+      <div class="doc-meta"><span class="chip mode-other">AI Agent Studio</span><span class="chip risk-medium">Custom build</span><span class="chip aud">Technical</span></div>
+      <div class="story-meta"><span>⏱ 11 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>The use case, before the build</a></li><li><a href="#s1"><span class="n">02</span>Three pieces, deliberately separated</a></li><li><a href="#s2"><span class="n">03</span>The button that did nothing</a></li><li><a href="#s3"><span class="n">04</span>The node was never given the message</a></li><li><a href="#s4"><span class="n">05</span>Three causes, found in the wrong order</a></li><li><a href="#s5"><span class="n">06</span>The array that looked like an object</a></li><li><a href="#s6"><span class="n">07</span>Remove the ingredient, do not argue with the prompt</a></li><li><a href="#s7"><span class="n">08</span>What actually shipped</a></li></ol></nav>
+    
+<p class="opener">A requirement that sounds simple: <em>let a manager assemble a request covering several
+people, submit it for approval, and once approved have it loaded into HCM.</em> It took an app, two workflow
+agents, several business objects, and a long list of things the platform would not do.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">The use case, before the build<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>This is the longest story on the site because it is the only one that runs end to end &#8212; from
+a vague request to a working thing, including the parts that did not work. To follow it you need the
+shape of the problem rather than the client it came from.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>The business problem</dt><dd>A recurring HR request type that arrived through inconsistent channels, needed data pulled from several places before anyone could act, and then needed an approval. High volume, low complexity, high annoyance &#8212; the classic agent profile.</dd><dt>Why an agent and not a form</dt><dd>A form would have standardised the intake and nothing else. The expensive part was the gathering and the routing, which is where an agent earns its keep.</dd><dt>The pieces involved</dt><dd>A workflow agent, several tools, a business object for the request data, and a journey to carry the human approval step.</dd><dt>How it was run</dt><dd>Built, demoed, and corrected against real feedback in rounds. Thirteen pieces of feedback: eleven delivered, two met with workarounds, two refused outright.</dd><dt>What to watch for</dt><dd>The refusals are the most useful part. Each one names a platform limit, and limits are what you need when estimating the next one.</dd></dl></div>
+<p>Read it as a record of decisions rather than a tutorial. The specific feature set matters less than
+the shape of the arguments.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The design</span>
+<h2 id="s1">Three pieces, deliberately separated<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+
+<figure class="dia">
+<svg viewBox="0 0 680 230" role="img" aria-label="App workspace feeding a request workflow agent, which attaches an extract to a journey task, which a loader workflow later reads to write into HCM">
+  <rect class="bx" x="20" y="30" width="150" height="70" rx="8"/>
+  <text x="95" y="56" font-size="12.5" text-anchor="middle" font-weight="700">App workspace</text>
+  <text x="95" y="74" font-size="10.5" text-anchor="middle" class="faint">widgets, buttons,</text>
+  <text x="95" y="88" font-size="10.5" text-anchor="middle" class="faint">the thing users see</text>
+
+  <rect x="200" y="30" width="150" height="70" rx="8" fill="var(--accent-wash)" stroke="var(--tc)" stroke-width="1.5"/>
+  <text x="275" y="56" font-size="12.5" text-anchor="middle" font-weight="700" fill="var(--tc)">Request agent</text>
+  <text x="275" y="74" font-size="10.5" text-anchor="middle" class="faint">gather, validate,</text>
+  <text x="275" y="88" font-size="10.5" text-anchor="middle" class="faint">produce an extract</text>
+
+  <rect class="bx" x="380" y="30" width="150" height="70" rx="8"/>
+  <text x="455" y="56" font-size="12.5" text-anchor="middle" font-weight="700">Journey task</text>
+  <text x="455" y="74" font-size="10.5" text-anchor="middle" class="faint">approval, and the</text>
+  <text x="455" y="88" font-size="10.5" text-anchor="middle" class="faint">extract as attachment</text>
+
+  <rect x="380" y="140" width="150" height="70" rx="8" fill="var(--teal-wash)" stroke="var(--teal)" stroke-width="1.5"/>
+  <text x="455" y="166" font-size="12.5" text-anchor="middle" font-weight="700" fill="var(--teal)">Loader agent</text>
+  <text x="455" y="184" font-size="10.5" text-anchor="middle" class="faint">read, resolve, validate,</text>
+  <text x="455" y="198" font-size="10.5" text-anchor="middle" class="faint">dry run, then write</text>
+
+  <rect class="bx" x="560" y="140" width="100" height="70" rx="8"/>
+  <text x="610" y="175" font-size="12" text-anchor="middle" font-weight="600">HCM records</text>
+
+  <path class="ln" d="M170 65 L194 65"/><polygon points="194,61 204,65 194,69" fill="var(--ink-faint)"/>
+  <path class="ln" d="M350 65 L374 65"/><polygon points="374,61 384,65 374,69" fill="var(--ink-faint)"/>
+  <path class="ln" d="M455 100 L455 134"/><polygon points="451,134 455,144 459,134" fill="var(--ink-faint)"/>
+  <path class="ln" d="M530 175 L554 175"/><polygon points="554,171 564,175 554,179" fill="var(--ink-faint)"/>
+</svg>
+<figcaption>Two workflow agents with an approval between them. The separation is the design.</figcaption>
+</figure>
+
+<p>Splitting gathering from loading was the best structural decision in the whole build. The request agent
+never writes to HCM. The loader never talks to a user. The approval sits cleanly between them, and each half
+can be tested on its own.</p>
+
+<p>Everything was versioned and deployed as draft, with each deployment identified — which mattered enormously
+once there were several moving parts and a client testing against them. <strong>“Which version did you
+test?” has to have an answer.</strong></p>
+</section>
+
+<section class="scene">
+<span class="beat">Bug one</span>
+<h2 id="s2">The button that did nothing<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>Two different buttons were reported dead. Same cause both times, and it is an embarrassing one in
+retrospect: <strong>the app had no actions defined</strong>. The buttons rendered. They were wired to nothing.</p>
+
+<p>Worth including precisely because it is unglamorous. When a control does nothing at all — no error, no
+response, no log — suspect the wiring before you suspect the logic. I did not, and lost time to it twice.</p>
+</section>
+
+<section class="scene">
+<span class="beat">Bug two</span>
+<h2 id="s3">The node was never given the message<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>This is the one I think about most.</p>
+
+<p>Users were pasting a block of rows into the chat for the agent to parse. It returned “0 rows”. On a second
+identical paste, it worked. Same text, different outcome.</p>
+
+<div class="choose">
+<p class="q">First paste fails, second identical paste succeeds. What is going on?</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>A timing issue — something isn't ready on first run</span></button>
+<button class="opt" data-right="0"><span class="mk">B</span><span>The parser is flaky with certain inputs</span></button>
+<button class="opt" data-right="1"><span class="mk">C</span><span>The node never receives the message — the second run sees it in chat history</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>C.</b> The node's only injected input was the output of a mock data step. The <em>prompt</em> asserted
+that the user's message was available — and that assertion was simply false. The message was never passed in.</p>
+<p>The second paste appeared to work because chat history was enabled, so the <em>previous</em> turn's text was
+visible in context. The agent was reading the message from history, one turn late. Fixed by explicitly
+injecting the input message as a context variable.</p>
+</div>
+</div>
+
+<p class="pull">The prompt said the data was available. Saying so does not make it so.
+<small>A prompt describes what to do with an input. It cannot conjure the input.</small></p>
+
+<p>This is the single most transferable lesson in this story. When an agent behaves as though data is missing,
+<strong>check what was actually injected into the node</strong> before reaching for better wording. Everything
+about the symptom encouraged a prompt-tuning rabbit hole. The debug view settled it in minutes.</p>
+</section>
+
+<section class="scene">
+<span class="beat">Bug three</span>
+<h2 id="s4">Three causes, found in the wrong order<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>Pasting an extract failed for three separate reasons, and only the last was the real one:</p>
+
+<ul class="hunt">
+<li data-r="half"><span class="mark">1</span><div><p class="h-t">The button was dead</p>
+<p class="h-d">The missing-actions problem again. Fixed, and the feature still did not work — which at least
+proved there was more.</p></div></li>
+<li data-r="half"><span class="mark">2</span><div><p class="h-t">The message box collapsed the line breaks</p>
+<p class="h-d">It is a single-line input, so a pasted multi-row extract arrives as one long string. The parser
+was rewritten to recover row boundaries by counting columns rather than relying on newlines. A genuine fix
+for a genuine problem — just not <em>the</em> problem.</p></div></li>
+<li data-r="hit"><span class="mark">3</span><div><p class="h-t">The node was never given the message</p>
+<p class="h-d">Bug two, above. The actual cause.</p></div></li>
+</ul>
+
+<p>Three layers, each masking the next. Exactly the pattern from <a class="xref" href="3.6-har-driven-root-cause.html">Track 3</a>'s video investigation — and the same
+antidote: when a fix produces no improvement, that is information. Something else is in the way.</p>
+</section>
+
+<section class="scene">
+<span class="beat">Bug four</span>
+<h2 id="s5">The array that looked like an object<a class="anchor" href="#s5" aria-label="Link to this section">#</a></h2>
+<p>After adding records, users got a validation message saying a required field was empty. It was not empty.</p>
+
+<p>The submitted form arrives as a <strong>JSON array of id/value pairs</strong>. The parser was walking the
+array's keys — which, for an array, are the <em>indices</em>. So every field landed under a numeric key, the
+lookup for the named field always came back empty, and the validation fired every time.</p>
+
+<div class="codeblock"><span class="lang">the shape that caught me out</span><pre><code>// expected (an object):
+{ "role": "...", "scope": "..." }
+
+// actual (an array of pairs):
+[ { "id": "role",  "value": "..." },
+  { "id": "scope", "value": "..." } ]
+
+// walking keys of the array gives: "0", "1" — never "role"</code></pre></div>
+
+<p>Found from a diagnostic line that printed what actually arrived. Again: <strong>look at the real payload.</strong>
+Every wrong theory in this build came from assuming a shape.</p>
+
+<p>A related one in the same area: a named action click was being delivered through the same path as a form
+submit, so it was processed as an <em>add</em>. The fix was ordering — named actions are checked first, and
+only then the form heuristic. Worth knowing that the runtime can route distinct user intents through one
+door.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The best lesson</span>
+<h2 id="s6">Remove the ingredient, do not argue with the prompt<a class="anchor" href="#s6" aria-label="Link to this section">#</a></h2>
+<p>A response kept including a record that had already been displayed just above it, duplicating information.
+The prompt contained an explicit instruction not to do this. It did it anyway.</p>
+
+<div class="vs">
+<div class="bad"><h5>What I tried first</h5>
+<p>Strengthen the instruction. Be more emphatic. Add an example of what not to do.</p>
+<p class="muted small">It still did it. Prohibitions in prompts are suggestions, and a model holding data it
+believes is relevant tends to use it.</p></div>
+<div class="good"><h5>What worked</h5>
+<p><strong>Stop returning that data to the node at all.</strong> The upstream step was changed to return only
+the identifier, not the full record.</p>
+<p class="muted small">With nothing to duplicate, there was nothing to duplicate. The problem became
+structurally impossible rather than discouraged.</p></div>
+</div>
+
+<p class="pull">If a model keeps using something you told it not to use, stop giving it to the model.
+<small>Prompt instructions are preferences. Input is reality.</small></p>
+
+<p>This generalises further than agent work. Where you can make an undesirable outcome <em>impossible</em>
+rather than <em>discouraged</em>, do that instead. It is the same instinct as the validated output schema in
+story 1.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The outcome</span>
+<h2 id="s7">What actually shipped<a class="anchor" href="#s7" aria-label="Link to this section">#</a></h2>
+<table>
+<thead><tr><th>Area</th><th>Verdict</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td>Trimmed request details, editable entry panel</td><td>✅ Possible</td><td>Delivered as asked</td></tr>
+<tr><td>Reference person lookup, load their records, choose which to take</td><td>✅ Possible</td><td>Person lookup, guard, read, mapping, result table</td></tr>
+<tr><td>Validation and dry-run loading</td><td>✅ Possible</td><td>Loader resolves names to ids, validates, dry run by default</td></tr>
+<tr><td>Download a template <i>as a file</i></td><td>⚠️ Workaround</td><td>Copy-ready text instead. See the next-but-one story.</td></tr>
+<tr><td>Move a response line to the bottom</td><td>⚠️ Workaround</td><td>Placement is the runtime's decision. The empty element was removed instead.</td></tr>
+<tr><td>Lock other actions while approval is pending</td><td>❌ Not possible</td><td>Not available at this layer. Claim withdrawn rather than softened.</td></tr>
+<tr><td>Approver opens the request read-only</td><td>❌ Blocked by design</td><td>No server-side store — only the extract carried on the task</td></tr>
+</tbody>
+</table>
+
+<p>Eleven of thirteen delivered, two honest refusals — and the refusals were the ones that built the most
+trust, because each named the layer that <em>could</em> do it.</p>
+
+<figure class="shot-img"><a href="../assets/img/5.3-workflow-graph.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/5.3-workflow-graph.png" alt="The node graph of a real workflow agent — enough nodes visible to show it is genuine control flow and not a single prompt." loading="lazy" decoding="async"></a><figcaption>The node graph of a real workflow agent — enough nodes visible to show it is genuine control flow and not a single prompt.</figcaption></figure>
+
+<figure class="shot-img"><a href="../assets/img/5.3-app-workspace.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/5.3-app-workspace.png" alt="The rendered workspace with its entry panel, action buttons and a result table." loading="lazy" decoding="async"></a><figcaption>The rendered workspace with its entry panel, action buttons and a result table.</figcaption></figure>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>Separate gathering from loading, with the approval between them. Each half becomes independently testable.</li><li>When a control does nothing at all, suspect the wiring before the logic.</li><li>A prompt cannot conjure an input. If data seems missing, check what was injected into the node — not the wording.</li><li>Look at the real payload. An array of id/value pairs is not an object, and assuming a shape caused every wrong theory here.</li><li>If a model keeps doing something you prohibited, stop giving it the ingredient. Make it impossible, not discouraged.</li><li>Version every deployment. “Which version did you test?” must have an answer.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

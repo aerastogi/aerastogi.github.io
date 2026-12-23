@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Enablement: Nothing is on by default · Learning Workspace</title>
+<meta name="description" content="Why the gap between “this feature exists” and “a user can use it” is measured in weeks, what the chain actually looks like, and the role-creation trap that costs you a rebuild.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t4)" data-slug="nothing-is-on-by-default">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 4</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#hcm-ai-basics">Oracle HCM AI — Basics</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>AI Enablement: Nothing is on by default</h1>
+      <p class="lede">Why the gap between “this feature exists” and “a user can use it” is measured in weeks, what the chain actually looks like, and the role-creation trap that costs you a rebuild.</p>
+      <div class="doc-meta"><span class="chip mode-other">Enablement</span><span class="chip risk-medium">Lead time: weeks</span><span class="chip aud">Functional + security</span></div>
+      <div class="story-meta"><span>⏱ 6 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>Why none of this is a switch you can flip</a></li><li><a href="#s1"><span class="n">02</span>Never demo from the catalogue</a></li><li><a href="#s2"><span class="n">03</span>What enablement actually involves</a></li><li><a href="#s3"><span class="n">04</span>The checkbox you cannot tick later</a></li><li><a href="#s4"><span class="n">05</span>Agents run as the user, not above them</a></li></ol></nav>
+    
+<p class="opener">If you remember one operational fact about Oracle HCM AI, make it this one: appearing in the
+feature catalogue does <em>not</em> mean the feature is live in your pod. Almost everything ships
+<strong>off</strong>, behind an explicit opt-in — and the opt-in is not a switch.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">Why none of this is a switch you can flip<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>Everything elsewhere in HCM has trained you to expect that a feature you are licensed for is a
+profile option away. AI is not like that, and discovering it late is a schedule problem rather than a
+technical one.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Opt-in by design</dt><dd>AI features are off until someone deliberately turns them on. Reasonable, given what they do, and unlike almost everything else in the product.</dd><dt>A vendor-side step</dt><dd>Several capabilities require Oracle to enable something on their side for your environment. That is a request with a queue and a turnaround time, not a setting.</dd><dt>Per-environment</dt><dd>Enabled in your test pod does not mean enabled in production. Each environment is its own request, and refreshes can disturb what you had.</dd><dt>Then the normal work</dt><dd>Roles and privileges, profile options, and functional configuration &#8212; all of which only begin once the enablement has landed.</dd><dt>Why it belongs on the critical path</dt><dd>It is a dependency with an external owner and no deterministic date. Treating it as a task to do nearer the time is how pilots slip by weeks for no technical reason.</dd></dl></div>
+<p>The practical instruction is short: raise the enablement request the day the use case is agreed,
+not the day you intend to start building.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The rule</span>
+<h2 id="s1">Never demo from the catalogue<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>This sounds obvious written down. It is remarkably easy to do accidentally: you find a feature in the
+release documentation, it is clearly relevant, you mention it in a workshop — and now it is in somebody's
+plan. Nobody has verified it exists in the environment.</p>
+
+<p class="pull">Demo from a pod you have personally verified. Never from a feature list.
+<small>The gap between “documented” and “usable in your environment” is the single most common source of
+broken AI promises.</small></p>
+</section>
+
+<section class="scene">
+<span class="beat">The chain</span>
+<h2 id="s2">What enablement actually involves<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>The vendor's own steps for a representative agent run roughly like this — and note which one is first.</p>
+
+<ol class="steps">
+<li><b>A support request to verify environment prerequisites</b>
+<p><strong>This is a ticket, not self-service</strong>, and it gates everything downstream. It is the step
+people miss when estimating, and it belongs on the critical path of any AI plan.</p></li>
+<li><b>Set a site-level profile option</b>
+<p>Enabling the security-console external application integration. Administrator profile values, site level.</p></li>
+<li><b>Enable permission groups on the relevant roles</b>
+<p>In the Security Console. See the trap below — this step has a sting in it.</p></li>
+<li><b>Run the security data import jobs</b>
+<p>Scheduled processes to propagate resource and user/role application security data.</p></li>
+<li><b>Add the agent duty roles</b>
+<p>A runtime duty role is required for a user to interact with agents at all.</p></li>
+<li><b>Create your own agent from the template</b>
+<p><strong>The template alone does nothing.</strong> It is a starting point you instantiate, not a feature you
+switch on.</p></li>
+<li><b>Grant per-agent access</b>
+<p>Visibility is administered per agent. Existing in the environment is not the same as being visible to a
+user.</p></li>
+</ol>
+
+<div class="note warn"><span class="nt">Estimate this honestly</span>
+<p>Seven steps spanning support, profile options, the Security Console, scheduled processes, Agent Studio and
+access administration — with a vendor ticket at the front. This is <strong>not</strong> an admin task to slot
+into a sprint. Treat it as a lead-time item with a dependency on somebody else's queue.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The trap</span>
+<h2 id="s3">The checkbox you cannot tick later<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+
+<div class="choose">
+<p class="q">You are creating a custom role for agent access. There is an “Enable Permission Groups” option at creation time. You are not sure you need it.</p>
+<div class="opts">
+<button class="opt" data-right="1"><span class="mk">A</span><span>Tick it now — you can't add it afterwards</span></button>
+<button class="opt" data-right="0"><span class="mk">B</span><span>Leave it — you can enable it later if needed</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>A.</b> Reported behaviour is that if the option is not ticked <em>at creation time</em>, the relevant
+duty roles <strong>cannot be added later</strong> — the role must be recreated.</p>
+<p>I flagged this as unverified against vendor documentation and recommended treating it as true anyway. The
+asymmetry decides it: if the warning is wrong, you ticked a harmless box. If it is right and you ignored it,
+you rebuild the role <em>and</em> redo everything that referenced it.</p>
+</div>
+</div>
+
+<p>That asymmetry test is worth generalising. When a claim is unverified, do not ask “is it true?” — ask
+<strong>“what does each kind of being-wrong cost?”</strong> Where one side is a tick box and the other is a
+rebuild, you do not need certainty to decide.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The reassuring part</span>
+<h2 id="s4">Agents run as the user, not above them<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>The security question everybody asks — usually within the first ten minutes — is whether an agent can see
+data the user cannot. The answer is good, and worth having ready.</p>
+
+<p><strong>Agents adhere to the native security and role-based access controls of the application.</strong>
+An agent invoked by a manager operates under that manager's own access. It cannot surface data they could not
+already reach through the UI.</p>
+
+<div class="note win"><span class="nt">Why this matters for works-council conversations</span>
+<p>It reframes the discussion from “can AI see everything?” to “this changes the <em>interface</em> to data
+people already have access to”. That is a much more tractable conversation, and it is accurate.</p>
+<p>It does not end the conversation — the capability-diff risk from story 2 still applies, and so does the
+question of which models process the data and where. But it removes the most alarming version of the question
+early.</p>
+</div>
+
+<p>And keep the open questions visible rather than glossing them. Which models process HCM data, and in which
+region. Regional pod availability and feature lag. Whether agents migrate between environments or must be
+rebuilt. None is answerable from public documentation. All of them need a vendor conversation —
+<strong>which is exactly why the support request belongs at the start, not the end.</strong></p>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>Catalogued does not mean enabled. Demo from a verified pod, never from a feature list.</li><li>Enablement starts with a vendor support request. It is a lead-time item on the critical path, not an admin task.</li><li>A template alone does nothing — you instantiate your own agent from it.</li><li>Tick “Enable Permission Groups” when creating the role. You may not be able to add duty roles afterwards.</li><li>For unverified claims, compare the cost of each way of being wrong rather than seeking certainty.</li><li>Agents run under the invoking user's own access controls. That is the right answer to the first security question — but not the last one.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

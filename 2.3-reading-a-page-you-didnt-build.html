@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Helper Tool &amp; DevTools: Reading a page you didn't build · Learning Workspace</title>
+<meta name="description" content="How to find out what a delivered Redwood page is actually made of — the metadata route, the runtime route, and why you need both before you promise anybody anything.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t2)" data-slug="reading-a-page-you-didnt-build">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 2</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#redwood-detail">Redwood in Detail</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Helper Tool &amp; DevTools: Reading a page you didn't build</h1>
+      <p class="lede">How to find out what a delivered Redwood page is actually made of — the metadata route, the runtime route, and why you need both before you promise anybody anything.</p>
+      <div class="doc-meta"><span class="chip mode-express">Investigation</span><span class="chip mode-advanced">Advanced</span><span class="chip risk-none">Upgrade risk: none</span></div>
+      <div class="story-meta"><span>⏱ 7 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>Two tools, two different kinds of truth</a></li><li><a href="#s1"><span class="n">02</span>Design-time truth and runtime truth are different</a></li><li><a href="#s2"><span class="n">03</span>The Helper Tool — the definitive list</a></li><li><a href="#s3"><span class="n">04</span>Developer tools — what is really on the page</a></li><li><a href="#s4"><span class="n">05</span>The console is a probe, not a solution</a></li></ol></nav>
+    
+<p class="opener">Everything in Tracks 2 and 3 rests on one capability: being able to find out what a page
+you did not build is actually made of. Get fluent at this and most investigations collapse from a week to an
+afternoon.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">Two tools, two different kinds of truth<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>Sooner or later you have to answer a question about a page nobody on your team built: what is this
+component, what is it called, where does its data come from, and is this element even something I am
+allowed to touch? There are two instruments for that, and they tell you different kinds of truth.</p>
+<p>Using the wrong one is not a minor inefficiency. It leads to confidently describing a page that does
+not exist.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>The HCM Helper Tool</dt><dd>Oracle's own diagnostic overlay, enabled per user. It answers <strong>Oracle's questions</strong>: which page is this, what is its identifier, which properties and extension points does it expose. This is design-time truth &#8212; the supported, documented view.</dd><dt>Browser DevTools</dt><dd>The Elements, Network and Console panels in Chrome or Edge. They answer <strong>the browser's questions</strong>: what is actually in the DOM right now, what requests went out, what failed. This is runtime truth &#8212; the real view.</dd><dt>Why both are needed</dt><dd>Helper Tool tells you what Oracle intends to be configurable. DevTools tells you what is really rendered. A thing can exist in the DOM and be entirely unsupported to touch; a thing can be documented and simply not present on your page.</dd><dt>The <code>id</code> attribute</dt><dd>The handle everything else hangs off. If a component has a stable id you can select it from an extension. If it does not, a great deal becomes impractical regardless of what the documentation says.</dd></dl></div>
+<p>The reliable method is to ask both and compare the answers. Where they disagree, the disagreement
+itself is usually the finding.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The principle</span>
+<h2 id="s1">Design-time truth and runtime truth are different<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>There are two completely different questions, and people routinely answer one while believing they
+answered the other.</p>
+
+<div class="vs">
+<div><h5>Design time — “what is configurable?”</h5>
+<p>Which page properties exist for this page in this release. Which regions and fields are exposed. Which
+flexfield segments are attached. Which journey can attach where.</p>
+<p class="muted small"><b>Answered by:</b> the Helper Tool and the page's metadata.</p></div>
+<div><h5>Runtime — “what is actually there?”</h5>
+<p>Which component is rendering. What its element id is. What it is really called in the DOM. What it is
+requesting over the network and what comes back.</p>
+<p class="muted small"><b>Answered by:</b> browser developer tools on the live page.</p></div>
+</div>
+
+<p class="pull">A design-time answer tells you what you are <em>allowed</em> to do. A runtime answer tells you
+what is <em>true</em>. You need both, and you need to know which one you are holding.</p>
+</section>
+
+<section class="scene">
+<span class="beat">Route one</span>
+<h2 id="s2">The Helper Tool — the definitive list<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>The Helper Tool exists to answer the design-time question properly, and the key word is
+<strong>definitive</strong>. There is a real difference between “I looked in the menu and did not see it” and
+“here is the page property metadata for this page in this release, and it is not in the list”.</p>
+
+<p>Where it earned its place:</p>
+<ul>
+<li><strong>Settling whether a property exists.</strong> Both Express-mode dead ends in the previous story
+end at a metadata extract. Without it, “there is no height property” is an opinion.</li>
+<li><strong>Getting the valid token set for a free-text property.</strong> When a property takes typed values
+rather than a list, the metadata is the only non-guessing route to what it accepts.</li>
+<li><strong>Finding the real region and component identifiers</strong> that Express rules and journey
+attachments refer to — which are frequently not what the screen labels suggest.</li>
+<li><strong>Flexfield segments.</strong> Which segments exist on a page, and under which context — the first
+thing to check when a flexfield behaves differently in Redwood from the classic page.</li>
+</ul>
+
+<div class="note"><span class="nt">The working rule</span>
+<p>Investigate before you propose. If a recommendation depends on a page property existing, behaving a
+certain way, or accepting a certain value, extract the metadata first. It takes minutes and it is the
+difference between a recommendation and a hope.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">Route two</span>
+<h2 id="s3">Developer tools — what is really on the page<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>The metadata cannot tell you what the DOM looks like at runtime. For that there is no substitute for
+opening the page and looking.</p>
+
+<ol class="steps">
+<li><b>Find the component</b>
+<p>Inspect the element, then walk up the tree to the custom element — <code>oj-</code> prefixed — that owns
+the behaviour. The breakthrough on one long investigation was discovering the delivered grid was reachable
+by a single predictable selector:</p>
+<div class="codeblock"><span class="lang">console</span><pre><code>document.querySelector("#datagrid")</code></pre></div>
+<p>That one line turned a dead end into a working solution, and it was found by inspecting, not by reading
+anything.</p></li>
+<li><b>Read its properties, do not guess them</b>
+<p>With a reference to the component, you can see the live property values. That tells you the real shape of
+a nested property far more reliably than documentation does.</p></li>
+<li><b>Watch the network</b>
+<p>What does the page request, in what order, and what comes back? This is how two of the hardest problems
+in Track 3 were solved. A failing request with <code>status: 0</code> and a zero-byte body looks nothing like
+a failing request that returns a <code>403</code>, and they have completely different owners.</p></li>
+<li><b>Test, do not assume, that a change took effect</b>
+<p>The hardest lesson of the whole programme, and it has its own story in Track 3: a property can accept a
+value, read back correctly, and have <em>no effect whatsoever</em>. Verify a <em>visible</em> change, not a
+stored value.</p></li>
+</ol>
+</section>
+
+<section class="scene">
+<span class="beat">The discipline</span>
+<h2 id="s4">The console is a probe, not a solution<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>This caused a genuine misunderstanding, so it is worth stating plainly. When I asked for console steps to
+be run on a page, the response was reasonable: <em>“but we cannot ship console commands.”</em> Correct — and
+that was never the proposal.</p>
+
+<div class="vs">
+<div class="good"><h5>A console probe</h5>
+<p>Two minutes. Transient. Answers one specific question that would otherwise sink a build silently —
+<em>does this property bind at all? Is this element reachable?</em></p>
+<p class="muted small">Costs nothing, changes nothing, and tells you whether the real build is viable before
+you start it.</p></div>
+<div class="bad"><h5>A console “fix”</h5>
+<p>Something a user would have to run. Never a deliverable, never a workaround, never offered to a client.</p>
+</div></div>
+
+<p>The pattern that worked repeatedly: <strong>probe first, build second.</strong> One particular probe took
+two minutes and answered two questions at once — whether a property bound, and whether the element lived
+somewhere a stylesheet could reach. Without it, the build would have deployed, shown nothing, and produced
+no diagnostic at all.</p>
+
+<div class="note warn"><span class="nt">And one caveat on all of it</span>
+<p>Everything above is run on a desktop browser. On that same programme, desktop emulation of a phone
+produced <em>misleading</em> results more than once. Runtime truth on a desktop is not runtime truth on a
+managed mobile device — which is <a class="xref" href="2.4-the-simulator-lied.html">the next story</a>.</p>
+</div>
+
+<figure class="shot-img"><a href="../assets/img/2.3-helper-tool-extract.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/2.3-helper-tool-extract.png" alt="A page property metadata extract for one page, showing the actual property names and types. This makes the “definitive list vs I looked in a menu” distinction concrete." loading="lazy" decoding="async"></a><figcaption>A page property metadata extract for one page, showing the actual property names and types. This makes the “definitive list vs I looked in a menu” distinction concrete.</figcaption></figure>
+
+<figure class="shot-img"><a href="../assets/img/2.3-devtools-jet.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/2.3-devtools-jet.png" alt="The Elements panel with an &lt;code&gt;oj-&lt;/code&gt; component selected, showing its id — ideally the moment where the real selector becomes visible." loading="lazy" decoding="async"></a><figcaption>The Elements panel with an <code>oj-</code> component selected, showing its id — ideally the moment where the real selector becomes visible.</figcaption></figure>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>Design-time truth (what is configurable) and runtime truth (what is actually there) are different questions needing different tools.</li><li>Use the Helper Tool to turn “I didn't see a property” into “here is the definitive metadata, and it isn't there.”</li><li>Use DevTools to find the real component, its real id and its real network behaviour. Inspect rather than read.</li><li>A console probe is a two-minute feasibility test, never a deliverable. Probe first, build second.</li><li>Desktop runtime truth is not mobile runtime truth. Emulation has misled me more than once.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

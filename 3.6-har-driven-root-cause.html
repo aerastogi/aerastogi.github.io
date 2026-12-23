@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAR Analysis: Eight hypotheses, seven wrong · Learning Workspace</title>
+<meta name="description" content="The full arc of the hardest diagnosis I worked on — told as it happened, wrong turns included — and the method that eventually cut through it.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t3)" data-slug="har-driven-root-cause">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 3</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#redwood-advanced">Advanced Redwood</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>HAR Analysis: Eight hypotheses, seven wrong</h1>
+      <p class="lede">The full arc of the hardest diagnosis I worked on — told as it happened, wrong turns included — and the method that eventually cut through it.</p>
+      <div class="doc-meta"><span class="chip mode-advanced">Diagnosis</span><span class="chip risk-none">Upgrade risk: none</span><span class="chip aud">Technical</span></div>
+      <div class="story-meta"><span>⏱ 10 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>What a HAR file is, and why it ends arguments</a></li><li><a href="#s1"><span class="n">02</span>Every theory, in order</a></li><li><a href="#s2"><span class="n">03</span>The sentence that changed the investigation</a></li><li><a href="#s3"><span class="n">04</span>What a network trace actually tells you</a></li><li><a href="#s4"><span class="n">05</span>What I actually learned</a></li></ol></nav>
+    
+<p class="opener">A guided journey video task showed a black screen. It is a small, well-documented feature.
+This should have taken an hour. It took eight hypotheses, four separate encodes and two network traces — and
+the ending is not what anyone expected.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">What a HAR file is, and why it ends arguments<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>Most difficult defects are argued about rather than diagnosed, because everyone is reasoning from
+what they think the page is doing. A network capture replaces all of that with a record of what actually
+happened.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>HAR file</dt><dd>HTTP Archive &#8212; a complete log of every request the browser made while you were recording: URL, status, headers, size and timing. Produced from the Network tab, replayable later, shareable with anyone including Oracle Support.</dd><dt>Why it is decisive</dt><dd>It distinguishes &#8220;the request failed&#8221; from &#8220;the request succeeded and the response was wrong&#8221; from &#8220;the request was never made&#8221;. Those three look identical on screen and have nothing in common as causes.</dd><dt><code>status: 0</code></dt><dd>Not an HTTP status. It means the browser never completed the exchange at all &#8212; blocked, unreachable host, or a connection that died. A network-layer failure, not a server error. Anything downstream of it, such as a file's contents, is irrelevant.</dd><dt>Response headers</dt><dd>Where caching behaviour lives. A <code>no-cache</code> header on a large asset means it is re-fetched on every single page load. Invisible on desktop, decisive on a phone.</dd><dt>Range request</dt><dd>A request for part of a file. A media player that cannot use them has to pull the whole file before it can start.</dd></dl></div>
+<p>The discipline worth taking from this story is narrower than the technique: <strong>capture before
+you theorise.</strong> I did not, and seven of my eight hypotheses were wrong &#8212; several of them
+investigated at length.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The trail</span>
+<h2 id="s1">Every theory, in order<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>Each entry is what I believed, and what killed it. The wrong ones are the instructive part.</p>
+
+<ul class="hunt">
+<li data-r="hit"><span class="mark">1</span><div><p class="h-t">The URL points at an internal host</p>
+<p class="h-d"><b>Correct, and found by looking rather than guessing.</b> The trace showed
+<code>status: 0</code> with a zero-byte body — a network-layer failure, not an HTTP error. The browser never
+received a single byte. The copied Web Location contained a vendor-internal hostname on a non-standard port,
+unreachable from any user's browser. Fixed by substituting the real pod URL.</p></div></li>
+<li data-r="hit"><span class="mark">2</span><div><p class="h-t">The file is also undecodable</p>
+<p class="h-d"><b>Also correct — a second, independent defect.</b> A phone recording in HEVC, 60&nbsp;fps, with
+its index at the end of the file. Fixing only the URL would have produced the same black screen and I would
+have concluded the URL fix failed. Re-encoded to H.264 with a faststart index: 14.7&nbsp;MB → 1.3&nbsp;MB.</p></div></li>
+<li data-r="half"><span class="mark">3</span><div><p class="h-t">It plays on desktop but not on a phone — a codec profile issue</p>
+<p class="h-d">Plausible: the encode used a profile level some mobile decoders refuse. A mobile-safe encode
+was produced. <b>Still failed.</b></p></div></li>
+<li data-r="out"><span class="mark">4</span><div><p class="h-t">Then it must need the most conservative profile possible</p>
+<p class="h-d">A maximally compatible encode was produced. Desktop fine, mobile still broken.
+<b>Codec eliminated entirely</b> — and that is three files deep into varying a single variable that was never
+the problem.</p></div></li>
+<li data-r="out"><span class="mark">5</span><div><p class="h-t">It is an authentication problem — testing was done through a preview URL</p>
+<p class="h-d">A real difference in how the page was being reached. Worth chasing. <b>Disproven:</b> the same
+user, same credentials, worked on desktop and failed on mobile. Authentication does not vary by device.</p></div></li>
+<li data-r="out"><span class="mark">6</span><div><p class="h-t">The content server is not serving the media correctly</p>
+<p class="h-d"><b>Disproven by the second trace.</b> The server answered correctly, with the right status and
+the right content range. It was serving the file properly. Two of my own hypotheses died on this trace, and
+a test I had proposed turned out to be invalid.</p></div></li>
+<li data-r="half"><span class="mark">7</span><div><p class="h-t">The video download is starving the page's other requests</p>
+<p class="h-d">Now a genuinely different mechanism, and the trace supported it: the player requested the
+<em>whole file in one long-lived request</em>, with no-cache headers — so the full payload re-downloaded on
+every page load, forever. On the heaviest page in the application, on a phone, that is plausibly fatal.
+<b>Partly right:</b> the specific symptom was later traced to a test user with no data, but the payload
+analysis stood.</p></div></li>
+<li data-r="hit"><span class="mark">8</span><div><p class="h-t">It is the host page, not the video</p>
+<p class="h-d"><b>The reframe that ended it.</b> The question was never “why does this video not play”. It was
+“why does this <em>page</em> not finish loading when a video task is attached”. The feature was sound. It had
+been attached to the single heaviest page in the application — a page already carrying its own separately
+documented mobile fragility.</p></div></li>
+</ul>
+</section>
+
+<section class="scene">
+<span class="beat">The turn</span>
+<h2 id="s2">The sentence that changed the investigation<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>Hypotheses 3 through 6 all failed for the same underlying reason: I was answering the wrong question. The
+investigation turned on a single new piece of information from a user:</p>
+
+<p class="pull">“The page doesn't load completely on the phone with this journey task embedded.”
+<small>Not “the video doesn't play”. A completely different fault, with a completely different fix.</small></p>
+
+<p>That was the most informative datum received on the whole workstream, and it arrived late — because
+nobody, including me, had asked the right question. I had been asking <em>“does it play?”</em> The useful
+question was <em>“what exactly do you see, step by step?”</em></p>
+
+<details class="reveal"><summary>The clarification list I should have sent on day one</summary>
+<div class="reveal-body">
+<p>When a user says something “doesn't work”, offer them concrete options rather than an open question:</p>
+<ul>
+<li>The page renders but one region never populates</li>
+<li>The page hangs blank or part-rendered and never finishes</li>
+<li>Part of it appears but the rest never does</li>
+<li>It loads, then becomes unresponsive when you interact with it</li>
+</ul>
+<p>Each points at a different mechanism. Four options in an email would have saved most of this
+investigation.</p>
+</div></details>
+
+<div class="note stop"><span class="nt">And one more correction after that</span>
+<p>Even the reframe needed correcting. A later entry reads, in effect: <em>the region loads fine — it was the
+wrong test user.</em> The remaining issue was re-scoped again.</p>
+<p>Being wrong repeatedly, in public, in a log, is not a failure of the process. It <em>is</em> the process.
+What matters is that each correction is recorded so nobody builds on a superseded conclusion.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The method</span>
+<h2 id="s3">What a network trace actually tells you<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>Two traces did more than all the theorising combined, because a request's failure <em>shape</em> carries
+information that a symptom does not.</p>
+
+<table>
+<thead><tr><th>What you see</th><th>What it means</th><th>Where to look next</th></tr></thead>
+<tbody>
+<tr><td><code>status: 0</code>, zero-byte body</td><td><b>Network-layer failure.</b> Nothing was received at all — unreachable host, DNS, blocked, proxy</td><td>The URL and the network path. Not the file.</td></tr>
+<tr><td><code>403</code> / <code>401</code></td><td>Reached the server, refused</td><td>Permissions and authentication</td></tr>
+<tr><td><code>200</code> / <code>206</code> with a body</td><td><b>Delivery is fine.</b> The problem is after delivery</td><td>The client: decoding, rendering, resources</td></tr>
+<tr><td>Correct response, repeated every load</td><td>Caching headers</td><td>Payload cost — a recurring tax, not a one-off</td></tr>
+</tbody>
+</table>
+
+<p>Row one is the one that saves the most time. <strong>A zero-byte failure means the file was never
+reached</strong> — so no change to the file can possibly matter. That single distinction would have prevented
+three of the four encodes.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The lessons</span>
+<h2 id="s4">What I actually learned<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+
+<ol class="steps">
+<li><b>If you are varying one thing repeatedly without converging, it is the wrong thing</b>
+<p>Four encodes. By the second one that should have triggered a stop-and-reframe, not a third attempt. Iterating
+feels like progress and is the easiest trap in diagnosis.</p></li>
+<li><b>Trace before you theorise</b>
+<p>Both correct findings came from a trace. Every wrong one came from reasoning about what was probably
+happening.</p></li>
+<li><b>Two defects can hide behind one symptom</b>
+<p>The internal host and the broken encode produced an identical black screen. Fixing either alone looks like
+total failure. Always ask whether the symptom could have more than one cause.</p></li>
+<li><b>Ask what the user literally sees</b>
+<p>“It doesn't work” is not a bug report. The one sentence that reframed everything arrived weeks late
+because I never asked precisely enough.</p></li>
+<li><b>Run the isolation test early</b>
+<p>Attaching the same task to a light page separates “the feature is broken” from “the host page is
+overloaded” — two causes no amount of file-level work can distinguish. It was worth more than a fourth
+encode, and it was available from the start.</p></li>
+</ol>
+
+<p class="pull">The video capability was real, proven and working. It was simply attached to the wrong page.
+<small>What actually shipped was a single line of text in a journey. It loads instantly, on every device,
+with no dependency on anything.</small></p>
+
+<figure class="shot-img"><a href="../assets/img/3.6-har-zero-byte.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/3.6-har-zero-byte.png" alt="The network panel with a failed media request selected — status 0, zero bytes transferred. This is the single most useful diagnostic image in the whole site." loading="lazy" decoding="async"></a><figcaption>The network panel with a failed media request selected — status 0, zero bytes transferred. This is the single most useful diagnostic image in the whole site.</figcaption></figure>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>A trace beats a theory. Both correct findings came from a network trace; every wrong one came from reasoning.</li><li><code>status: 0</code> with a zero-byte body means nothing arrived — so no change to the file can possibly help.</li><li>Two independent defects can produce one identical symptom. Fixing either alone looks like total failure.</li><li>If you are varying one thing repeatedly without converging, you are varying the wrong thing. Stop and reframe.</li><li>Ask what the user literally sees, with concrete options. “It doesn't work” is not a bug report.</li><li>Record your wrong turns and your corrections. A superseded conclusion that quietly disappears gets rebuilt on.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

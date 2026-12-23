@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supported vs Possible: Knowing when to stop · Learning Workspace</title>
+<meta name="description" content="When to keep going, when to escalate, and when the right answer is that this was never a Redwood problem — plus how to raise a support request that cannot be closed out from under ">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t3)" data-slug="knowing-when-to-stop">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 3</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#redwood-advanced">Advanced Redwood</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Supported vs Possible: Knowing when to stop</h1>
+      <p class="lede">When to keep going, when to escalate, and when the right answer is that this was never a Redwood problem — plus how to raise a support request that cannot be closed out from under you.</p>
+      <div class="doc-meta"><span class="chip mode-advanced">Judgement</span><span class="chip mode-other">Other tools</span><span class="chip aud">Functional + technical</span></div>
+      <div class="story-meta"><span>⏱ 8 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>Why “no” is a deliverable</a></li><li><a href="#s1"><span class="n">02</span>Separate “can it be done” from “is it done”</a></li><li><a href="#s2"><span class="n">03</span>When a claim turns out to be wrong, remove it</a></li><li><a href="#s3"><span class="n">04</span>Split the ticket</a></li><li><a href="#s4"><span class="n">05</span>When it was never a Redwood problem</a></li><li><a href="#s5"><span class="n">06</span>Five questions before the next attempt</a></li></ol></nav>
+    
+<p class="opener">Every story in this track is about making something work. This one is about the opposite
+skill, which is rarer and worth more: recognising the point where continuing is the wrong move.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">Why &#8220;no&#8221; is a deliverable<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>This story has no code in it. It is about the judgement that governs everything else in the track,
+and it is the part that is hardest to teach.</p>
+<p>In Advanced mode almost everything is technically achievable. Your code runs in the same document as
+Oracle's, so with enough effort you can reach almost anything. That abundance is the problem:
+<strong>&#8220;can it be done&#8221; stops being a useful question</strong>, because the answer is nearly
+always yes.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Technically possible</dt><dd>You found a route. It works in your test environment today. This is a much weaker statement than it feels like at the moment you discover it.</dd><dt>Supportable</dt><dd>If it breaks after a quarterly update, there is a party obliged to help you. For anything reaching into internals, that party is you.</dd><dt>The right layer</dt><dd>Many requests that arrive as UI problems are better solved elsewhere entirely &#8212; a Fast Formula, an extract, a report, a Guided Journey, or a conversation about the process itself.</dd><dt>A qualified no</dt><dd>&#8220;This cannot be done at this layer, here is the layer that can, and here is what that costs.&#8221; This is a finding, not a failure &#8212; and it is far more valuable than a workaround that breaks next quarter.</dd><dt>An enhancement request</dt><dd>The formal route for a genuine product gap. Slow, and the only thing that ever fixes the gap permanently.</dd></dl></div>
+<p>The hardest version of this is stopping work that is going well on something that should not ship.
+Here is what that looked like in practice, and the sentence I now reach for.</p>
+</section>
+
+<section class="scene">
+<span class="beat">Verdict and status</span>
+<h2 id="s1">Separate “can it be done” from “is it done”<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>The single best piece of structure I adopted was splitting every item into two independent fields. They
+answer different questions and conflating them hides bad news.</p>
+
+<div class="vs">
+<div><h5>Verdict — the engineering answer</h5>
+<ul>
+<li><b>Possible</b> — doable as asked</li>
+<li><b>Workaround</b> — delivered, but not the way it was asked, because the platform cannot do it that way.
+<em>The compromise is stated.</em></li>
+<li><b>Not possible</b> — cannot be done at this layer. <em>The alternative layer is named.</em></li>
+<li><b>Open</b> — not yet assessed</li>
+</ul></div>
+<div><h5>Status — where the work is</h5>
+<ul><li>Complete</li><li>In progress</li><li>Pending</li>
+<li><b>Awaiting retest</b> — a fix is deployed but the requester has not confirmed it against the behaviour
+they reported. <em>This is not done.</em></li></ul></div>
+</div>
+
+<p class="pull">“Not possible” is only an acceptable answer when it names the layer that can do it.
+<small>Otherwise it is a shrug with better formatting.</small></p>
+
+<p>And "awaiting retest" earns its own row because it is the status most often quietly rounded up to
+"complete" in a status report. A fix the requester has not confirmed is not a fix.</p>
+</section>
+
+<section class="scene">
+<span class="beat">Honest withdrawal</span>
+<h2 id="s2">When a claim turns out to be wrong, remove it<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>One request had two halves: add a cancel action, and lock the other actions while an approval is pending.
+The cancel was built and confirmed working. The lock was not achievable at that layer.</p>
+
+<p>The tempting move is to leave a soft line in the tracker — “lock: partially addressed”, “under
+investigation”. What actually happened was better: the claim was <strong>withdrawn outright</strong>, on the
+client's own instruction, and the row was marked <em>not possible at this layer</em> rather than left
+misleading.</p>
+
+<div class="note win"><span class="nt">Why this is worth doing even when nobody insists</span>
+<p>A misleading row in a tracker is a liability that compounds. Somebody plans around it, somebody else
+reports on it, and the correction eventually lands at the worst possible moment — usually in front of the
+people who signed off on it.</p>
+<p>Removing a claim costs one uncomfortable sentence today and saves a credibility problem later.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The escalation</span>
+<h2 id="s3">Split the ticket<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>This is the single most practical thing in this story. An investigation ended with two separate findings
+about the same feature:</p>
+
+<ul>
+<li>The documentation describes behaviour that does not match the product</li>
+<li>A delivered function <strong>crashes</strong> with a reproducible stack trace</li>
+</ul>
+
+<div class="choose">
+<p class="q">One support request or two?</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>One — same feature, same investigation, all the evidence together</span></button>
+<button class="opt" data-right="1"><span class="mk">B</span><span>Two — they have different outcomes</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>Two, and this is a hard-won lesson.</b> With both in one ticket, there is a real risk the response is
+<em>“thank you, we will correct the documentation”</em> — and the ticket is closed as resolved. The crash
+never gets looked at, and reopening it means starting the whole conversation again.</p>
+<p><b>One ticket, one defect, one outcome you can hold somebody to.</b></p>
+</div>
+</div>
+
+<p>And package evidence so the ticket cannot stall on a request for information: the reproducible stack
+trace, the traces, the exact steps, the versions. A reproducible crash in delivered code is a vastly stronger
+position than a usability complaint — so make sure the ticket you raise is the crash one.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The bigger stop</span>
+<h2 id="s4">When it was never a Redwood problem<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>Some requests arrive as UI problems and are not. Recognising this early is worth more than any technique
+in this track, because the entire effort is otherwise spent in the wrong place.</p>
+
+<ul class="hunt">
+<li data-r="out"><span class="mark">1</span><div><p class="h-t">“The page shows the wrong name for some people”</p>
+<p class="h-d">Investigated as a display defect. The traces showed the page was faithfully rendering what it
+was given. The defect was in the <strong>data</strong> — located at work-relationship level, and replicable
+once you knew where to look. No UI change could have fixed it, and any that appeared to would have been
+masking it.</p></div></li>
+<li data-r="out"><span class="mark">2</span><div><p class="h-t">“Some records are missing from the output on certain days”</p>
+<p class="h-d">Reported as a reporting problem, with a day-of-week pattern. The cause was in a
+<strong>scheduled process</strong> and the timing of what it writes — with a timezone twist, because a
+displayed time turned out to be UTC rather than local. Explicitly not a Redwood matter: no UI change of any
+kind could address it, and the investigation tool was SQL.</p></div></li>
+<li data-r="out"><span class="mark">3</span><div><p class="h-t">“The notice at the bottom of the document is wrong”</p>
+<p class="h-d">Assumed to be a template change. It came from a <strong>dataset</strong>, not the layout. Hours
+could have gone into editing a template that was never the source.</p></div></li>
+</ul>
+
+<p class="pull">Three requests that looked like UI work. None of them was.
+<small>The diagnostic question is simple: <em>is the page displaying the wrong thing, or faithfully
+displaying the wrong data?</em></small></p>
+
+<table>
+<thead><tr><th>If the real problem is…</th><th>The tool is…</th><th>Not…</th></tr></thead>
+<tbody>
+<tr><td>Wrong or missing data</td><td>SQL analysis, then data correction or HDL</td><td>A UI change</td></tr>
+<tr><td>A calculation or eligibility rule</td><td>Fast Formula</td><td>An extension</td></tr>
+<tr><td>Output content, layout or distribution</td><td>BI Publisher — dataset <i>and</i> template</td><td>The page</td></tr>
+<tr><td>Timing, completeness or sequence</td><td>The scheduled process and its schedule</td><td>Anything in Redwood</td></tr>
+<tr><td>Mass change</td><td>HDL / spreadsheet loader</td><td>Clicking</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="scene">
+<span class="beat">The checklist</span>
+<h2 id="s5">Five questions before the next attempt<a class="anchor" href="#s5" aria-label="Link to this section">#</a></h2>
+<p>When an investigation has been running longer than it should, these five cut through.</p>
+
+<ol class="steps">
+<li><b>Am I varying the same thing again?</b><p>Four encodes of one file. If attempt three looks like attempts
+one and two, stop and reframe.</p></li>
+<li><b>Have I proven this layer can do it at all?</b><p>A two-minute probe answers it. Days of design on an
+unproven assumption do not.</p></li>
+<li><b>Would success here be shippable?</b><p>Depending on undocumented internals can succeed and still be
+unshippable. Ask before you invest, not after.</p></li>
+<li><b>Is the page wrong, or is the data wrong?</b><p>The question that would have redirected three
+investigations on day one.</p></li>
+<li><b>What is the simplest thing that meets the actual business need?</b><p>The ambitious video never
+shipped. One line of text did — and it solved the problem.</p></li>
+</ol>
+
+<div class="takeaway" style="background:var(--accent-wash);border-color:var(--accent)">
+<h3 style="color:var(--accent-ink)">The sentence worth practising</h3>
+<p style="margin:0;font-size:.95rem">“This cannot be done at this layer. It can be done at <em>that</em>
+layer, at <em>this</em> cost, with <em>this</em> risk — and here is the cheaper thing that meets most of the
+need today.”</p>
+</div>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>Track verdict (can it be done) separately from status (is it done). “Awaiting retest” is not “complete”.</li><li>“Not possible” is only acceptable when it names the layer that can do it.</li><li>When a claim turns out to be wrong, withdraw it outright rather than softening it. Misleading rows compound.</li><li>Split support requests. A documentation correction must never be able to close a crash.</li><li>Ask whether the page is wrong or the data is wrong. Three long investigations should have started there.</li><li>The simplest thing that meets the business need usually wins. One line of text beat a video that never shipped.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

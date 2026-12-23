@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Studio Internals: Inside the workflow: nodes, variables and a graph · Learning Workspace</title>
+<meta name="description" content="What an agent team is actually made of — the node graph, variables, a validated output schema, error handling and the debug facility — plus the triggering question that catches eve">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t5)" data-slug="inside-agent-studio">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 5</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#hcm-ai-detail">Oracle HCM AI in Detail</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Agent Studio Internals: Inside the workflow: nodes, variables and a graph</h1>
+      <p class="lede">What an agent team is actually made of — the node graph, variables, a validated output schema, error handling and the debug facility — plus the triggering question that catches everyone.</p>
+      <div class="doc-meta"><span class="chip mode-other">AI Agent Studio</span><span class="chip risk-low">Build</span><span class="chip aud">Technical</span></div>
+      <div class="story-meta"><span>⏱ 7 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>What you are actually building when you build an agent</a></li><li><a href="#s1"><span class="n">02</span>A node graph, executed in the order you define</a></li><li><a href="#s2"><span class="n">03</span>Four things that are easy to skip and shouldn't be</a></li><li><a href="#s3"><span class="n">04</span>Where triggering actually lives</a></li><li><a href="#s4"><span class="n">05</span>Two functional limits to design around</a></li></ol></nav>
+    
+<p class="opener">The mental model people arrive with is a chatbot that figures things out. The mental model
+that makes you productive is <em>a flowchart</em> — where one node type happens to be a language model, and
+everything else is ordinary, inspectable control flow.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">What you are actually building when you build an agent<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>The word &#8220;agent&#8221; suggests something that decides. Open AI Agent Studio and what you
+find is closer to a flowchart with one clever node in it &#8212; which is good news for anyone who has to
+test, explain or support it.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Workflow</dt><dd>The agent itself: a graph of nodes, executed in order, with branching. This is the artefact you build, version and migrate.</dd><dt>Node</dt><dd>One step. Some are ordinary &#8212; fetch data, branch on a condition, transform a value. One type calls a language model. The ordinary ones are the majority.</dd><dt>Variable</dt><dd>State carried between nodes. Exactly like an action chain's variables, and the same discipline applies: name them well and know their scope.</dd><dt>Business object</dt><dd>The structured definition of the data the agent works with &#8212; what fields exist, what types they are. This is how the agent is connected to real HCM data rather than free text.</dd><dt>Prompt</dt><dd>The instruction given to the model at a model node. Treat it as a configuration artefact: it needs version control, review and a test, even though it reads like prose.</dd></dl></div>
+<p>Keeping that frame &#8212; mostly flowchart, occasionally model &#8212; is what makes an agent
+governable. Lose it and you have built something nobody can reason about.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The structure</span>
+<h2 id="s1">A node graph, executed in the order you define<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>A workflow agent team is a graph of nodes. Each node performs a defined function — extracting data, calling
+a business object, running a language model, sending an email — in the order you lay out.</p>
+
+<figure class="dia">
+<svg viewBox="0 0 680 220" role="img" aria-label="A workflow agent graph: start, read business object, LLM node, condition, action node, return">
+  <rect class="bx" x="20" y="88" width="78" height="40" rx="19"/>
+  <text x="59" y="113" font-size="12" text-anchor="middle" font-weight="600">Start</text>
+
+  <rect class="bx" x="122" y="82" width="104" height="52" rx="7"/>
+  <text x="174" y="103" font-size="11.5" text-anchor="middle" font-weight="600">Business object</text>
+  <text x="174" y="120" font-size="10.5" text-anchor="middle" class="faint">read record</text>
+
+  <rect x="250" y="82" width="104" height="52" rx="7" fill="var(--accent-wash)" stroke="var(--tc)" stroke-width="1.5"/>
+  <text x="302" y="103" font-size="11.5" text-anchor="middle" font-weight="700" fill="var(--tc)">LLM node</text>
+  <text x="302" y="120" font-size="10.5" text-anchor="middle" class="faint">interpret / generate</text>
+
+  <polygon points="430,78 478,108 430,138 382,108" fill="var(--bg-sunken)" stroke="var(--line)"/>
+  <text x="430" y="112" font-size="11" text-anchor="middle" font-weight="600">valid?</text>
+
+  <rect class="bx" x="500" y="38" width="104" height="48" rx="7"/>
+  <text x="552" y="58" font-size="11.5" text-anchor="middle" font-weight="600">Action node</text>
+  <text x="552" y="74" font-size="10.5" text-anchor="middle" class="faint">create / update</text>
+
+  <rect class="bx" x="500" y="130" width="104" height="48" rx="7"/>
+  <text x="552" y="150" font-size="11.5" text-anchor="middle" font-weight="600">Return</text>
+  <text x="552" y="166" font-size="10.5" text-anchor="middle" class="faint">message to user</text>
+
+  <path class="ln" d="M98 108 L118 108"/><polygon points="118,104 128,108 118,112" fill="var(--ink-faint)"/>
+  <path class="ln" d="M226 108 L244 108"/><polygon points="244,104 254,108 244,112" fill="var(--ink-faint)"/>
+  <path class="ln" d="M354 108 L378 108"/><polygon points="378,104 388,108 378,112" fill="var(--ink-faint)"/>
+  <path class="ln" d="M466 94 C 486 94, 486 62, 496 62"/><polygon points="496,58 506,62 496,66" fill="var(--ink-faint)"/>
+  <path class="ln" d="M466 122 C 486 122, 486 154, 496 154"/><polygon points="496,150 506,154 496,158" fill="var(--ink-faint)"/>
+  <text x="486" y="84" font-size="10" fill="var(--teal)" font-weight="600">yes</text>
+  <text x="486" y="140" font-size="10" fill="var(--rose)" font-weight="600">no</text>
+</svg>
+<figcaption>The model interprets. The graph decides. That separation is the whole design advantage.</figcaption>
+</figure>
+
+<p class="pull">The language model is one node. Not the architecture.
+<small>Which is exactly why workflow agents are the right choice for anything transactional — you can point at
+the step that failed.</small></p>
+
+<p>The node palette is broad enough that most of a workflow is conventional programming: conditions,
+switches, loops, parallel branches, waits, set-variable steps, code nodes, email nodes, external REST calls,
+a human approval step, a document processor, and vector read/write for retrieval. Language-model nodes sit
+<em>inside</em> that structure rather than wrapping it.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The supporting cast</span>
+<h2 id="s2">Four things that are easy to skip and shouldn't be<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+
+<details class="deep"><summary>Variables — workflow-scoped state<span class="tag">use them early</span></summary>
+<div class="deep-body">
+<p>Values that persist across nodes for the life of a run. The temptation when starting out is to let each
+node pull what it needs from context. That works until a node needs something three steps back, and then you
+are debugging why a value is empty.</p>
+<p>Put anything used more than once into a variable, explicitly, at the point it is first known.</p>
+</div></details>
+
+<details class="deep"><summary>Output — a JSON schema that is actually validated<span class="tag">use this</span></summary>
+<div class="deep-body">
+<p>You can define the shape of what a workflow returns, and it is validated. This is the single best defence
+against the classic failure mode of language-model output: <em>mostly</em> the right shape, <em>sometimes</em>
+not.</p>
+<p>If anything downstream consumes the output — a loader, an integration, another workflow — define the schema
+before you write the prompt. A validated contract beats a carefully worded instruction every time.</p>
+</div></details>
+
+<details class="deep"><summary>Error handling — an email on permanent failure<span class="tag">set it up</span></summary>
+<div class="deep-body">
+<p>Configure a notification for permanent errors. Without it, a workflow that fails in production fails
+quietly, and you find out when somebody asks why nothing happened.</p>
+<p>This is the agent-era version of the silent-failure theme that runs through Track 3. The failure modes
+change; the shape does not.</p>
+</div></details>
+
+<details class="deep"><summary>Debug — run it and watch each node<span class="tag">your main tool</span></summary>
+<div class="deep-body">
+<p>Studio provides a debug facility that shows you what each node received and produced. It is the equivalent
+of the browser network trace in Track 3, and the lesson transfers exactly: <strong>look at what actually
+flowed, rather than reasoning about what should have.</strong></p>
+<p>Every genuinely hard bug in the next few stories was found by reading a node's real input, and every one of
+them had a plausible wrong explanation available.</p>
+</div></details>
+</section>
+
+<section class="scene">
+<span class="beat">The gotcha</span>
+<h2 id="s3">Where triggering actually lives<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+
+<div class="choose">
+<p class="q">You want a journey task to start a workflow agent. Where do you configure that?</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>In Agent Studio, on the workflow's triggers</span></button>
+<button class="opt" data-right="1"><span class="mk">B</span><span>On the HCM Journeys side, not in Studio at all</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>B.</b> On the Studio side the triggers are <strong>webhook and email only</strong>. Journey-based
+triggering — on task save, on task completion, or an agent as a task type — is configured in HCM Journeys.</p>
+<p>Looking for it in Studio and not finding it leads people to conclude the integration does not exist. It
+does; it is just configured from the other end.</p>
+</div>
+</div>
+
+<p>This split is worth internalising because it recurs. <strong>Studio owns the agent. HCM owns where the
+agent appears.</strong> Deep links, journey tasks and page placement are all configured on the HCM side.</p>
+</section>
+
+<section class="scene">
+<span class="beat">Known limits</span>
+<h2 id="s4">Two functional limits to design around<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<table>
+<thead><tr><th>Limit</th><th>Consequence</th></tr></thead>
+<tbody>
+<tr><td><b>Result row cap</b> — results limited to 25 rows</td><td>Anything that could return a long list needs filtering built into the design, not bolted on afterwards.</td></tr>
+<tr><td><b>Pending approvals are not honoured</b></td><td>An agent will not act on a record that has something pending. Your design has to anticipate that state rather than discover it.</td></tr>
+</tbody>
+</table>
+
+<p class="pull">Neither is a defect. Both are design constraints — and both are much cheaper to accommodate at
+design time than to discover in testing.</p>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>A workflow agent is a node graph. The language model is one node inside deterministic control flow.</li><li>Define the output JSON schema before writing prompts if anything downstream consumes the result. Validation beats instruction.</li><li>Configure error-handling notification. Silent failure is the recurring theme across both halves of this site.</li><li>Studio-side triggers are webhook and email only. Journey triggering is configured on the HCM Journeys side.</li><li>Design around the 25-row result cap and the pending-approval behaviour from the start.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

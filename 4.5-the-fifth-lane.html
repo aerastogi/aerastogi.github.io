@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decision Framework: The framework needed a fifth lane · Learning Workspace</title>
+<meta name="description" content="Where AI Agent Studio belongs in a decision framework built before it existed — and the anti-pattern that 237 features will generate pressure for.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t4)" data-slug="the-fifth-lane">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 4</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#hcm-ai-basics">Oracle HCM AI — Basics</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Decision Framework: The framework needed a fifth lane</h1>
+      <p class="lede">Where AI Agent Studio belongs in a decision framework built before it existed — and the anti-pattern that 237 features will generate pressure for.</p>
+      <div class="doc-meta"><span class="chip mode-other">AI Agent Studio</span><span class="chip mode-express">Express</span><span class="chip aud">Functional + technical</span></div>
+      <div class="story-meta"><span>⏱ 6 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>Recapping the framework that is about to break</a></li><li><a href="#s1"><span class="n">02</span>Above Advanced mode, below Express</a></li><li><a href="#s2"><span class="n">03</span>Where each kind of requirement goes</a></li><li><a href="#s3"><span class="n">04</span>When an agent is the escape from a dead end</a></li><li><a href="#s4"><span class="n">05</span>Upgrade risk across all five lanes</a></li></ol></nav>
+    
+<p class="opener"><a class="xref" href="1.2-three-doors.html">Track 1</a> ended with a four-bucket framework for sorting any request. Then the agent wave
+arrived and <em>did not fit any of the four</em>. Working out where it belonged turned out to be the most
+useful analysis I did on the AI side.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">Recapping the framework that is about to break<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p><a class="xref" href="1.2-three-doors.html">Track 1</a> established a four-rung ladder for sorting any request: standard configuration, then
+Express mode, then Advanced mode, then a different tool entirely. It has held up well. Agents are where
+it stops working, so it is worth restating precisely what the ladder claims.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>The ordering principle</dt><dd>Cost and risk rise as you descend. You move down only when the rung above genuinely cannot carry the requirement.</dd><dt>The hidden assumption</dt><dd>Every rung describes something <em>deterministic</em>. The same input produces the same output today, next quarter and in an audit two years from now.</dd><dt>Why an agent does not fit</dt><dd>An agent's behaviour depends on a model that Oracle may update, and on prompts that are not code in any conventional sense. It is not more advanced than Advanced mode. It is a different kind of thing.</dd><dt>What a fifth lane needs</dt><dd>Its own entry criteria, its own risk language, and its own governance &#8212; because the thing it governs can change without anyone deploying anything.</dd></dl></div>
+<p>Forcing agents into the existing fourth rung is tempting and wrong. Here is what the extra lane
+has to say.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The insertion</span>
+<h2 id="s1">Above Advanced mode, below Express<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+
+<figure class="dia">
+<svg viewBox="0 0 640 260" role="img" aria-label="Five-lane decision framework with AI Agent Studio inserted as the third lane">
+  <rect class="bx" x="40" y="14" width="560" height="38" rx="7"/>
+  <text x="58" y="39" font-size="13.5" font-weight="600">1 · Standard HCM configuration</text>
+  <text x="582" y="39" font-size="11.5" text-anchor="end" class="faint">risk: none</text>
+
+  <rect class="bx" x="40" y="58" width="560" height="38" rx="7"/>
+  <text x="58" y="83" font-size="13.5" font-weight="600">2 · Express mode — VBS rules / Page Properties</text>
+  <text x="582" y="83" font-size="11.5" text-anchor="end" class="faint">risk: low</text>
+
+  <rect x="40" y="102" width="560" height="42" rx="7" fill="var(--accent-wash)" stroke="var(--tc)" stroke-width="2"/>
+  <text x="58" y="122" font-size="13.5" font-weight="700" fill="var(--tc)">3 · AI Agent Studio  ← the new lane</text>
+  <text x="58" y="138" font-size="11.5" class="dim">configure a delivered agent, or copy a template</text>
+  <text x="582" y="130" font-size="11.5" text-anchor="end" class="faint">risk: low–medium</text>
+
+  <rect class="bx" x="40" y="150" width="560" height="38" rx="7"/>
+  <text x="58" y="175" font-size="13.5" font-weight="600">4 · Advanced mode / Visual Builder</text>
+  <text x="582" y="175" font-size="11.5" text-anchor="end" class="faint">risk: medium–high</text>
+
+  <rect class="bx" x="40" y="194" width="560" height="38" rx="7"/>
+  <text x="58" y="219" font-size="13.5" font-weight="600">5 · A different tool — Fast Formula, HDL, BI Publisher, REST</text>
+  <text x="582" y="219" font-size="11.5" text-anchor="end" class="faint">risk: varies</text>
+</svg>
+<figcaption>The same ladder as Track 1, with one lane inserted in the middle.</figcaption>
+</figure>
+
+<div class="vs">
+<div class="good"><h5>Why above Advanced mode</h5>
+<p>An agent copied from a template is <strong>vendor-maintained plumbing with customer-owned
+instructions</strong>. That is a far better upgrade posture than an extension binding to delivered page
+internals — which is exactly the exposure <a class="xref" href="3.1-crossing-into-advanced.html">Track 3</a> is about.</p></div>
+<div class="bad"><h5>Why not above Express</h5>
+<p>An agent is a conversational or transactional surface. <strong>It does not reshape a page.</strong> If the
+requirement is “hide a field”, “reorder a region” or “make this required”, that is Express mode and an agent
+is over-engineering.</p></div>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The routing table</span>
+<h2 id="s2">Where each kind of requirement goes<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+
+<table>
+<thead><tr><th>If the requirement is…</th><th>Go to</th><th>Not</th></tr></thead>
+<tbody>
+<tr><td>Change what a page shows, or field behaviour</td><td><b>Express mode</b></td><td>an agent</td></tr>
+<tr><td>“Users can't find it” / “don't understand it”</td><td><b>Guided Journey</b>, then consider an agent task</td><td>Advanced mode</td></tr>
+<tr><td>Answer a question from HCM data or a policy document</td><td><b>Conversational agent</b></td><td>a report</td></tr>
+<tr><td>Perform a transaction conversationally</td><td><b>Workflow agent</b></td><td>Visual Builder</td></tr>
+<tr><td>Mass data operation</td><td><b>HDL / spreadsheet loader</b></td><td>an agent alone</td></tr>
+<tr><td>Complex calculation or eligibility rule</td><td><b>Fast Formula</b></td><td>an agent</td></tr>
+<tr><td>Page behaviour the vendor does not expose</td><td><b>Advanced mode</b> — and flag the risk</td><td>an agent</td></tr>
+</tbody>
+</table>
+
+<div class="note stop"><span class="nt">The anti-pattern to expect</span>
+<p>A catalogue of 237 AI features generates organisational pressure to “use AI” for things that are Express
+mode configuration. <strong>Resist it.</strong></p>
+<p>An agent that wraps a field change is more expensive to run, harder to test, consumes consumption units,
+introduces a works-council conversation, and solves a problem the supported configuration layer already
+solved. It is over-engineering with better marketing.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">A worked example</span>
+<h2 id="s3">When an agent is the escape from a dead end<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>The clearest case I found for the new lane came out of the guided journey problem from Track 1.</p>
+
+<p>The recommendation had become circular: deliver guidance via a video task, aimed at mobile users, where
+the video would not play on those users' mobile devices. Three releases of journey features opened a different
+door — agent tasks can be attached inside journeys, including at section level.</p>
+
+<p>A <strong>text-based agent task inside the same journey</strong> would deliver the guidance with no
+dependency on media delivery at all. That is the exact dependency that was blocking everything.</p>
+
+<details class="reveal"><summary>And the honest caveats I put next to it</summary>
+<div class="reveal-body">
+<ul>
+<li>It does not fix the underlying component defect. No agent touches a component attribute.</li>
+<li>It trades a <em>media delivery</em> dependency for an <em>AI enablement</em> dependency — and enablement
+has a vendor support request on its critical path. <strong>That may well be slower, not faster.</strong></li>
+<li>It introduces a works-council conversation that a video does not.</li>
+<li>Whether the agent task renders correctly on those same managed mobile devices is <strong>unverified</strong>.
+Given the history on that exact journey: assume nothing, test on the real device first.</li>
+</ul>
+<p><b>Verdict recorded at the time:</b> worth evaluating, not worth substituting into the recommendation yet.
+The simpler fix still wins today.</p>
+</div></details>
+
+<p class="pull">The new lane is a real option, not a free one.
+<small>It is above Advanced mode on upgrade posture and below Express on simplicity — and it carries an
+enablement lead time that neither of them has.</small></p>
+</section>
+
+<section class="scene">
+<span class="beat">The honest comparison</span>
+<h2 id="s4">Upgrade risk across all five lanes<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+
+<table>
+<thead><tr><th>Approach</th><th>Upgrade risk</th><th>Reasoning</th></tr></thead>
+<tbody>
+<tr><td>Standard configuration</td><td><b>None</b></td><td>Fully supported</td></tr>
+<tr><td>Express mode</td><td><b>Low</b></td><td>Supported declarative layer. Revalidate per quarter.</td></tr>
+<tr><td>Delivered agent, enabled as-is</td><td><b>Low</b></td><td>Vendor-maintained — <i>but behaviour changes quarterly</i></td></tr>
+<tr><td>Agent copied from a template, customised</td><td><b>Medium</b></td><td>Your instructions on vendor plumbing. Template deprecation is the real exposure.</td></tr>
+<tr><td>Advanced mode / Visual Builder</td><td><b>Medium–High</b></td><td>Binds to delivered page internals. Breaks silently.</td></tr>
+</tbody>
+</table>
+
+<p>The row that deserves a second look is the third. <strong>Low risk, and it still changes every
+quarter.</strong> Those are not contradictory. Low risk means it will not break. It does not mean it will keep
+doing exactly what it did — which is the whole point of the capability diff.</p>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>AI Agent Studio is a fifth lane: above Advanced mode on upgrade posture, below Express mode on simplicity.</li><li>An agent copied from a template is vendor-maintained plumbing with your instructions — a better posture than an extension bound to page internals.</li><li>An agent never reshapes a page. Field and region changes are Express mode, always.</li><li>Expect pressure to use AI for things configuration already solves. That is over-engineering with better marketing.</li><li>A delivered agent can be low risk and still change every quarter. Low risk means it will not break, not that it will stay the same.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

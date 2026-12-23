@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redwood Architecture: Redwood is not a new look. It is a new machine. · Learning Workspace</title>
+<meta name="description" content="Before any Redwood story makes sense, you need the ground floor: what Oracle actually shipped, which four layers sit under every page, and why the single question “which layer is t">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t1)" data-slug="what-redwood-really-is">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 1</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#redwood-basics">Redwood Basics</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Redwood Architecture: Redwood is not a new look. It is a new machine.</h1>
+      <p class="lede">Before any Redwood story makes sense, you need the ground floor: what Oracle actually shipped, which four layers sit under every page, and why the single question <em>“which layer is this in?”</em> decides the cost, the risk and the feasibility of every change request you will ever receive.</p>
+      <div class="doc-meta"><span class="chip mode-config">Foundations</span><span class="chip risk-none">Upgrade risk: none</span><span class="chip aud">Start here</span></div>
+      <div class="story-meta"><span>⏱ 13 min read</span><span>🎓 Assumes HCM functional knowledge, no Redwood</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s1"><span class="n">01</span>What Oracle actually shipped</a></li><li><a href="#s2"><span class="n">02</span>The four layers under every Redwood page</a></li><li><a href="#s3"><span class="n">03</span>“Can you just put that field back where it used to be?”</a></li><li><a href="#s4"><span class="n">04</span>Splitting one sentence into two layers</a></li><li><a href="#s5"><span class="n">05</span>“Design Studio” is not one tool, and half of it is not Redwood</a></li><li><a href="#s6"><span class="n">06</span>Answering any Redwood request in under an hour</a></li><li><a href="#s7"><span class="n">07</span>Where this framework stops</a></li></ol></nav>
+    
+<p class="opener">The first time I demoed a converted page, a manager looked at it for about four seconds
+and said: <em>“So you changed the colours.”</em> He was not being difficult. From where he sat, that is
+exactly what had happened — same fields, same buttons, friendlier typeface.</p>
+
+<p>He was also completely wrong, and the gap between what he saw and what had actually changed is the
+single most expensive misunderstanding on a Redwood programme. It is the reason estimates come back wrong,
+the reason “can you just move that field back” turns into a two-week investigation, and the reason some
+requests get promised that can never be delivered.</p>
+
+<p>So before the story, the ground floor. If you already know what RUX, JET and Visual Builder are, skip
+to <a href="#s3">the scenario</a>.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s1">What Oracle actually shipped<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+
+<p>You already know Oracle HCM Cloud. You know Person, Assignment, Element Entries; you know flexfields,
+value sets and approval rules. None of that is changing. Redwood does not touch the data model, security
+or business logic at all.</p>
+
+<p>What changed is <strong>the entire front end</strong> — the code that draws the screen and talks to the
+server. Oracle has been rebuilding every HCM screen on a completely different technology stack, and
+shipping the rebuilt screens release by release alongside the originals.</p>
+
+<div class="primer">
+<span class="nt">The five words you need before anything else</span>
+<dl>
+  <dt>Classic (the old page)</dt>
+  <dd>The screens Oracle has shipped for years, built on Oracle's older Java-based UI frameworks. Server
+  renders the page, browser displays it. This is what your users have today.</dd>
+
+  <dt>Redwood (the new page)</dt>
+  <dd>A rebuilt version of the same screen, written as a JavaScript application that runs <em>in the
+  browser</em> and calls Fusion REST services for data. Same task, same data, different machine.</dd>
+
+  <dt>Quick action</dt>
+  <dd>The named entry point a user clicks — “Change Assignment”, “Add Absence”, “Manage Departments”. One
+  quick action points at <em>either</em> the classic page <em>or</em> the Redwood one. Never both.</dd>
+
+  <dt>Profile option</dt>
+  <dd>The switch that decides which one it points at. One profile option per page, set at site level. This
+  is the whole transition mechanism, repeated a few hundred times.</dd>
+
+  <dt>Extension</dt>
+  <dd>Your own code, living in its own application, that attaches to a page Oracle delivered. You never
+  edit Oracle's application — you sit next to it. Everything in Track 3 is about this word.</dd>
+</dl>
+</div>
+
+<p>That last-but-one point deserves emphasis because it is where most planning goes wrong. The transition
+is not a date, an upgrade or a big-bang cutover. It is a list of switches, each one of which flips one
+quick action from the old page to the new page, and each of which can be flipped independently:</p>
+
+<div class="codeblock"><span class="lang">profile options — the actual switches</span><pre><code>ORA_PER_DEPARTMENTS_REDWOOD_ENABLED
+ORA_PER_JOURNEYS_SETUP_REDWOOD_ENABLED
+ORA_PER_GUIDED_JOURNEYS_SETUP_REDWOOD_ENABLED
+ORA_HRC_HSDL_REDWOOD_ENABLED</code></pre></div>
+
+<p>Set one to <code>Y</code> and that quick action now opens the Redwood page. Everything else — the
+testing, the defects, the training material, the arguments in the steering meeting — hangs off that one
+value. How a real programme organises a few hundred of these is
+<a class="xref" href="2.1-anatomy-of-a-transition.html">Track 2, story 1</a>.</p>
+
+<figure class="shot-img"><a href="../assets/img/1.1-profile-option.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/1.1-profile-option.png" alt="The Manage Administrator Profile Values screen with one &lt;code&gt;..._REDWOOD_ENABLED&lt;/code&gt; profile option and its site-level value visible, so the reader sees that the whole transition really is one switch." loading="lazy" decoding="async"></a><figcaption>One switch, one quick action. A few hundred of these are the entire transition.</figcaption></figure>
+</section>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s2">The four layers under every Redwood page<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+
+<p>Here is the part that the four-second verdict missed. Strip a Redwood HCM page down and you find four
+distinct things stacked on top of each other. They are not interchangeable, they are owned by different
+people, and each one gives a completely different answer to “can I change this?”</p>
+
+<figure class="dia">
+<svg viewBox="0 0 680 310" role="img" aria-label="Four stacked layers of a Redwood page: Redwood User Experience pattern, Oracle JET components, Visual Builder application, Fusion REST and business logic">
+  <rect class="bx" x="40" y="14"  width="600" height="58" rx="8"/>
+  <text x="60" y="40" font-size="15" font-weight="600">1 &#183; Redwood UX pattern (RUX)</text>
+  <text x="60" y="60" font-size="12.5" class="dim">The page shape: hero, side panel, guided journey slot, action bar</text>
+  <text x="620" y="48" font-size="12" text-anchor="end" class="faint">Oracle owns this</text>
+
+  <rect class="bx" x="40" y="82" width="600" height="58" rx="8"/>
+  <text x="60" y="108" font-size="15" font-weight="600">2 &#183; Oracle JET components</text>
+  <text x="60" y="128" font-size="12.5" class="dim">oj-data-grid, oj-input-text, oj-select &#8212; real web components in the DOM</text>
+  <text x="620" y="116" font-size="12" text-anchor="end" class="faint">Oracle owns this</text>
+
+  <rect class="bx" x="40" y="150" width="600" height="58" rx="8"/>
+  <text x="60" y="176" font-size="15" font-weight="600">3 &#183; Visual Builder application</text>
+  <text x="60" y="196" font-size="12.5" class="dim">Pages, variables, action chains, event listeners &#8212; the wiring between the two</text>
+  <text x="620" y="184" font-size="12" text-anchor="end" fill="var(--tc)" font-weight="600">You can extend this</text>
+
+  <rect class="bx" x="40" y="218" width="600" height="58" rx="8"/>
+  <text x="60" y="244" font-size="15" font-weight="600">4 &#183; Fusion REST + business logic</text>
+  <text x="60" y="264" font-size="12.5" class="dim">The same HCM data model, security and approvals as always</text>
+  <text x="620" y="252" font-size="12" text-anchor="end" class="faint">Unchanged</text>
+</svg>
+<figcaption>A Redwood page, from the top down. Only one of these four layers is yours &#8212; and only by attaching to it, never by editing it.</figcaption>
+</figure>
+
+<p>Read that diagram as an ownership map, not an architecture diagram. Three of those four layers are
+Oracle's. One of them — exactly one — is where your work can live. Which means every request you receive
+has to be located in that stack before you can say anything useful about it.</p>
+
+<details class="deep"><summary>Layer 1 — RUX: the page shape you are given<span class="tag">pattern layer</span></summary>
+<div class="deep-body">
+<p><strong>RUX</strong> stands for Redwood User Experience. It is Oracle's design system: a fixed set of
+page patterns that every Redwood screen is built from. A title region, a summary or hero area at the top,
+a main work region, a side panel that slides in from the right, and a dedicated slot where a Guided Journey
+can attach.</p>
+<p>You do not configure RUX. You do not get a choice about it. You get it by using a Redwood page at all,
+the same way you get the Fusion global header.</p>
+<p><strong>Why a functional consultant should care:</strong> this layer causes most of the “where did my
+field go?” tickets. A classic page typically poured every field into one long scrollable form. The Redwood
+rebuild distributes those same fields across a hero summary, a collapsed section and a side panel. The
+field is almost never deleted — it has moved into a region the user has not opened. Before you raise a
+defect, open everything.</p>
+</div></details>
+
+<details class="deep"><summary>Layer 2 — Oracle JET: every control is a web component<span class="tag">component layer</span></summary>
+<div class="deep-body">
+<p><strong>JET</strong> is the Oracle JavaScript Extension Toolkit — Oracle's library of UI controls. Every
+single thing on a Redwood page is one of them: <code>oj-input-text</code> for a text field,
+<code>oj-select-single</code> for a dropdown, <code>oj-data-grid</code> for a table.</p>
+<p>That sounds like trivia until the day you need to change one. A JET component has two completely
+different surfaces:</p>
+<ul>
+<li><strong>Properties</strong> — documented, typed, intended to be set. A grid has a documented
+<code>selectionMode</code>. Setting it is a legitimate, defensible extension.</li>
+<li><strong>Internal behaviour</strong> — undocumented, not yours, and free to change in any quarterly
+update without notice.</li>
+</ul>
+<p>The line between those two is the single most important boundary in Advanced-mode work, and Track 3 is
+largely the story of learning exactly where it sits — including
+<a class="xref" href="3.3-silent-property-failure.html">the day a property assignment succeeded and did
+nothing at all</a>.</p>
+</div></details>
+
+<details class="deep"><summary>Layer 3 — Visual Builder: the one layer you are allowed into<span class="tag">your layer</span></summary>
+<div class="deep-body">
+<p>Every Redwood HCM page is a page inside an <strong>Oracle Visual Builder</strong> application. Visual
+Builder gives you pages, page-scoped variables, event listeners and <strong>action chains</strong> — a
+declarative step-by-step flow model, with a JavaScript step available for anything declarative cannot
+express.</p>
+<p>You never edit Oracle's delivered application. You create an <strong>extension</strong>: your own
+application that sits alongside Oracle's and can attach event listeners to delivered pages. When the user
+opens the page, Oracle's code runs and then yours does.</p>
+<p>That attachment is the entire mechanism of Advanced mode, and it is also the entire source of its
+upgrade risk. Your extension binds by name to something Oracle ships. Oracle is free to rename it.</p>
+</div></details>
+
+<details class="deep"><summary>Layer 4 — Fusion REST and business logic: unchanged<span class="tag">not your problem</span></summary>
+<div class="deep-body">
+<p>Underneath everything, the same HCM data model, the same security, the same approval rules, the same
+Fast Formulas. The Redwood page calls Fusion REST services; the classic page called the same logic a
+different way.</p>
+<p>This is genuinely good news and worth saying out loud to nervous stakeholders: <strong>a Redwood
+transition is not a data migration and not a reimplementation.</strong> Your configuration, your
+validations and your approvals carry over untouched. What you are changing is which door the user walks
+through.</p>
+</div></details>
+
+<p class="pull">Every Redwood question eventually becomes the same question: <em>which layer is this thing
+in?</em>
+<small>Get that right and most work is straightforward. Get it wrong and you spend two weeks proving
+something was impossible — or, worse, promising something that never was.</small></p>
+</section>
+
+<section class="scene">
+<span class="beat">The scenario</span>
+<h2 id="s3">“Can you just put that field back where it used to be?”<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+
+<p>Now the demo, and what happened next.</p>
+
+<p>The page I showed did the same job as the one before it. Same data, same buttons, roughly the same
+order. What the manager could not see — what nobody in that room could see — was that nothing underneath
+was shared with the old page. Not the rendering, not the data access, not the extension model, and, the
+one that bites, <strong>not the configuration surface</strong>. Every lever we had used to tailor the
+classic page was gone, replaced by a different set of levers in different places with different limits.</p>
+
+<p>Two days later the request arrived, phrased with total reasonableness:</p>
+
+<div class="note"><span class="nt">The request, verbatim in spirit</span>
+<p>“On the old screen the costing fields were right there in the middle. Now they're hidden somewhere.
+Can you just put them back where they used to be? And while you're there — line managers shouldn't see
+them at all during a promotion.”</p>
+</div>
+
+<p>One sentence. Two completely different requests, living in two different layers, with two completely
+different answers. And the honest reply to the first half was not <em>yes</em> and not <em>no</em>. It was:
+<strong>that depends on which layer those fields live in, and I have to go and look.</strong></p>
+
+<div class="choose">
+<p class="q">Before reading on — how would you have answered that message?</p>
+<p class="hint">Be honest. This is the reflex the whole story is about.</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>“Yes, field placement is just configuration” — it always was before</span></button>
+<button class="opt" data-right="0"><span class="mk">B</span><span>“No, Redwood pages are fixed” — safer to under-promise</span></button>
+<button class="opt" data-right="1"><span class="mk">C</span><span>“Give me an hour on the actual page” — neither half is answerable from memory</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>C, and it is not a cop-out.</b> A and B are both guesses dressed as expertise, and both are
+career-limiting in opposite ways. A gets you a commitment you may not be able to keep. B quietly denies
+a user something the supported mode could have given them in twenty minutes.</p>
+<p>The useful move is to <em>decompose the sentence</em> first. Half of it turned out to be free. The other
+half turned out to be the hard one — and not in the way anyone expected.</p>
+</div>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The investigation</span>
+<h2 id="s4">Splitting one sentence into two layers<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+
+<p>Taking the request apart is the actual skill. Here is how those two halves resolved.</p>
+
+<ul class="hunt">
+<li data-r="hit"><span class="mark">✓</span><div><p class="h-t">“Line managers shouldn't see costing during a promotion”</p>
+<p class="h-d">This has two variables in it — a <strong>role</strong> and an <strong>action</strong>.
+That combination is the exact signature of a <strong>rule</strong> — Transaction Design Studio if the page
+is still Responsive, a Visual Builder Studio Express rule if it is Redwood. Either way: supported,
+declarative, and about twenty minutes including testing. Free.</p></div></li>
+
+<li data-r="half"><span class="mark">~</span><div><p class="h-t">“Put the fields back in the middle”</p>
+<p class="h-d">This is layout. It depends entirely on whether this particular page exposes the region
+through a dynamic container — some do, some do not — and that is a question only the page itself can
+answer. Not knowable from documentation. <strong>Had to go and look.</strong></p></div></li>
+
+<li data-r="out"><span class="mark">✕</span><div><p class="h-t">What I did <em>not</em> do</p>
+<p class="h-d">Open Visual Builder. The instinct when a page resists is to reach for code, and it is almost
+always premature. Crossing into an extension to move a field that a supported tool can move is the
+definition of over-engineering — you have traded a free change for one you own forever.</p></div></li>
+</ul>
+
+<p>The second half, when I looked, was available on that page. But the important part is that I did not
+know that when the message arrived, and neither would you have. The difference between a consultant who
+is trusted and one who is not is almost entirely this: <strong>they decompose before they commit.</strong></p>
+</section>
+
+<section class="scene">
+<span class="beat">The solution</span>
+<h2 id="s5">“Design Studio” is not one tool, and half of it is not Redwood<a class="anchor" href="#s5" aria-label="Link to this section">#</a></h2>
+
+<p>Here is where new joiners lose a week, and it is worth being pedantic. People say “configure it in
+Design Studio” as though that names a single place. It does not. There are three different tools behind
+that phrase, they answer different questions, and — the part that catches people hardest — <strong>they do
+not all apply to the same user interface</strong>. Choosing the wrong one wastes days, because you go
+looking for a setting in a tool that structurally cannot have it, or that governs a page your users are no
+longer on.</p>
+
+<p>The first question is therefore not “which tool?” but <strong>“which surface am I on — Responsive or
+Redwood?”</strong> Answer that and the tool follows.</p>
+
+<div class="vs vs-3">
+<div>
+<h5>HCM Experience Design Studio → Transaction Design Studio — Responsive pages</h5>
+<p>Rules driven by <strong>who the user is and what they are doing</strong>. You pick an action — Hire,
+Promote, Change Assignment, Transfer — then a role, and then decide which regions and fields that role
+sees for that action, and whether each is required, read-only or hidden.</p>
+<p class="muted small"><b>Where:</b> My Client Groups → HCM Experience Design Studio → Transaction Design
+Studio.</p>
+<p class="muted small"><b>Signature:</b> the requirement names a role, or an action, or both — on a
+<em>Responsive</em> page.</p>
+<p class="muted small"><b>Example:</b> “managers doing a promotion should not see the costing region.”</p>
+</div>
+<div>
+<h5>Visual Builder Studio — Express mode — business rules</h5>
+<p>The same question, asked of a Redwood page, is answered somewhere else entirely: in <strong>Visual
+Builder Studio</strong>, in <strong>Express mode</strong>, by writing a <strong>rule</strong> on the page
+layout. You pick the layout, add a rule, give it a condition — role, action, or a field value — and set
+what that rule shows, hides or makes read-only.</p>
+<p class="muted small"><b>Where:</b> a separate product, not a menu item under HCM Experience Design
+Studio. You reach it by editing the Redwood page in VB Studio.</p>
+<p class="muted small"><b>Signature:</b> the requirement names a role, or an action, or both — on a
+<em>Redwood</em> page.</p>
+<p class="muted small"><b>Still declarative.</b> Express rules are configuration, not code. Being in VB
+Studio does <em>not</em> mean you have crossed into Advanced mode and taken on an extension you own
+forever. That line is crossed later, and deliberately.</p>
+</div>
+<div>
+<h5>Visual Builder Studio — Express mode — page properties</h5>
+<p>Settings that belong to <strong>one specific page</strong>, published by Oracle as a fixed, named list.
+Feature toggles, column visibility, behaviour switches. The list is defined by Oracle per page and per
+release — you cannot add to it.</p>
+<p class="muted small"><b>Where:</b> the same place as the column to the left. Express mode on a Redwood
+page gives you <em>both</em> components: business rules and page properties.</p>
+<p class="muted small"><b>Signature:</b> the requirement is true for everyone who opens that page.</p>
+<p class="muted small"><b>Example:</b> “turn the AI assist panel off on this evaluation page.”</p>
+</div>
+</div>
+
+<div class="note"><span class="nt">Transaction Design Studio is not dead</span>
+<p>It is easy to read the above as “TDS was replaced.” It was not. It is the right tool, and the only
+tool, for anything still running on Responsive pages — and during a transition that is a moving
+population, not an empty one. Two more things keep it alive: a subset of Redwood pages honoured existing
+TDS rules while the transition ran, and <strong>Autocomplete Rules</strong> never left HCM Experience
+Design Studio at all.</p>
+<p>So the honest summary is not “TDS → VB Studio”. It is: <strong>same question, different surface,
+different tool</strong> — and for a while you will be maintaining both.</p>
+<p>The clean split, if you want one sentence to keep: <strong>HCM Experience Design Studio configures
+Responsive pages</strong> (Transaction Design Studio, and Autocomplete Rules which serve everything).
+<strong>Visual Builder Studio Express mode configures Redwood pages</strong> — and it carries
+<em>both</em> Express components, business rules and page properties. Do not go looking for a Redwood
+page's properties under HCM Experience Design Studio.</p>
+</div>
+
+<p>Two properties of Page Properties catch people out repeatedly, so say them plainly:</p>
+
+<div class="note warn"><span class="nt">Two traps in Page Properties</span>
+<p><strong>It is a fixed list.</strong> If the property you want is not on it, there is no configuration
+answer. Not a harder one — none. The list is Oracle's, not yours.</p>
+<p><strong>It can change between releases.</strong> A property present last quarter can be withdrawn, and a
+new one can appear. Anything you build on a page property is worth re-verifying each quarterly update —
+which takes minutes, and is the cheapest regression test on the programme.</p>
+</div>
+
+<div class="choose">
+<p class="q">“Can we hide the costing section when a line manager does a promotion?”</p>
+<p class="hint">A rule, no code. But which tool — and what is the giveaway?</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>Transaction Design Studio — it is role- plus action-specific</span></button>
+<button class="opt" data-right="0"><span class="mk">B</span><span>Page Properties — hiding a region is a page-level thing</span></button>
+<button class="opt" data-right="0"><span class="mk">C</span><span>A Visual Builder extension — region visibility needs code</span></button>
+<button class="opt" data-right="1"><span class="mk">D</span><span>Not answerable yet — ask whether that page is Responsive or Redwood</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>D, and this is the whole lesson.</b> The <em>shape</em> of the request is unambiguous: two variables,
+a <em>role</em> (“line manager”) and an <em>action</em> (“a promotion”). That tells you it is a rule.
+Page Properties can see neither — a page property applies to everyone who opens that page, always. And
+reaching for a Visual Builder <em>extension</em> here would be over-engineering a request the supported
+layer handles for free, while taking on permanent ownership of code.</p>
+<p>But “it is a rule” does not yet name a tool. On a <strong>Responsive</strong> page that rule is built
+in Transaction Design Studio. On a <strong>Redwood</strong> page it is a business rule in Visual Builder
+Studio, Express mode. Same requirement, same twenty minutes, two different products — and if you answer A for a page
+that has already moved to Redwood, you will spend an afternoon in a tool that cannot affect what the user
+sees.</p>
+<p>So train yourself to scan for three things, not two: the role, the action, <em>and the surface</em>.</p>
+</div>
+</div>
+
+<figure class="shot-img wide"><a href="../assets/img/1.1-tds-rule.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/1.1-tds-rule.png" alt="A Transaction Design Studio rule open on an action such as Promote, showing the role selector and the region visibility list — the role plus action combination that no page property can express." loading="lazy" decoding="async"></a><figcaption>A role, an action, and a list of regions. This is the shape of most answerable requests &#8212; on a Responsive page.</figcaption></figure>
+
+<figure class="shot-img wide"><a href="../assets/img/1.1-vbs-express-rule.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/1.1-vbs-express-rule.png" alt="The Express mode rule editor on a Redwood page layout, showing one rule with its condition and the fields or regions it hides or makes read-only — the Redwood counterpart of the TDS rule above." loading="lazy" decoding="async"></a><figcaption>Same requirement, same twenty minutes, a different product. This is the one substitution that matters when a page moves to Redwood.</figcaption></figure>
+</section>
+
+<section class="scene">
+<span class="beat">The method</span>
+<h2 id="s6">Answering any Redwood request in under an hour<a class="anchor" href="#s6" aria-label="Link to this section">#</a></h2>
+
+<p>Out of that episode came a routine I have used on every request since. It is deliberately boring and it
+costs well under an hour.</p>
+
+<ol class="steps">
+<li><b>Split the sentence into separate requirements</b>
+<p>One message almost always contains two or three. “Put it back and hide it from managers” is two
+requests in two layers. Answer them separately or you will answer both wrongly.</p></li>
+
+<li><b>For each one, scan for a role or an action — then check the surface</b>
+<p>Present? You need a rule. Absent, and it applies to everyone on that one page? You need a page
+property. Then ask the second question — <em>which surface?</em> On a Redwood page both live in Visual
+Builder Studio, Express mode. On a Responsive page the rule is Transaction Design Studio, under HCM
+Experience Design Studio. Role-or-action plus which-surface routes the large majority of requests
+correctly.</p></li>
+
+<li><b>Name the layer out loud</b>
+<p>Is this the page shape (RUX, Oracle's), a component's behaviour (JET, Oracle's), wiring and logic
+(Visual Builder, extendable), or data and rules (Fusion, unchanged)? If the answer is one of the two
+Oracle layers, the supported answer is probably “no” and that is a legitimate finding.</p></li>
+
+<li><b>Open the actual page in the actual pod and verify</b>
+<p>Non-negotiable. Documented capability is not the same as available on your page — Oracle's own wording
+is that available modifications depend on the specific page. I have found a capability listed, gone to the
+page, and found the element simply not exposed there.</p></li>
+
+<li><b>Only now, give an answer — and say which layer it came from</b>
+<p>“Yes, via a TDS rule, about twenty minutes, no upgrade risk” is a professional answer. “Yes, probably”
+is not. And if the answer is no, say which layer it died in; that is what makes a no credible.</p></li>
+</ol>
+
+<p>Step four is the one people skip under time pressure, and it is the one that saves you. Thirty seconds
+of actually looking beats an hour of reading documentation about what ought to be true.</p>
+
+<figure class="shot-img"><a href="../assets/img/1.1-page-properties.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/1.1-page-properties.png" alt="The Page Properties panel for any one page, showing the full list of properties Oracle exposes there. Ideally a page where they are visibly feature toggles rather than layout controls." loading="lazy" decoding="async"></a><figcaption>Oracle’s list, not yours. If the property you need is not here, there is no configuration answer.</figcaption></figure>
+</section>
+
+<section class="scene">
+<span class="beat">The limits</span>
+<h2 id="s7">Where this framework stops<a class="anchor" href="#s7" aria-label="Link to this section">#</a></h2>
+
+<p>Everything above assumes the request lands in a layer that has a supported answer. Plenty do not, and
+being clear-eyed about that is the rest of this track.</p>
+
+<table>
+<thead><tr><th>If the request lives in…</th><th>Your realistic position</th></tr></thead>
+<tbody>
+<tr><td>Fusion data, rules, approvals</td><td>Unchanged by Redwood. Normal HCM configuration — go and do it.</td></tr>
+<tr><td>Visual Builder wiring</td><td>Reachable via an extension. Possible, powerful, and you own it forever. Flag the risk in writing.</td></tr>
+<tr><td>A JET component's documented property</td><td>Reachable from an extension. Defensible, but still Advanced mode.</td></tr>
+<tr><td>A JET component's internal behaviour</td><td>Technically reachable. A standing bet that Oracle will not refactor it. Usually the wrong answer.</td></tr>
+<tr><td>RUX page shape — spacing, height, density</td><td>No supported answer at any configuration layer. Honest “no”, plus an enhancement request.</td></tr>
+</tbody>
+</table>
+
+<p>That bottom row is not hypothetical, and it is the most useful row in the table. A request to make a grid
+taller has no Express-mode answer at all, because Express mode has no concept of height — and what you do
+when the supported mode genuinely runs out is
+<a class="xref" href="1.2-three-doors.html">the next story</a>.</p>
+
+<p>Before that, one correction to the opening. The manager was not wrong because he lacked technical
+knowledge. He was wrong because the Redwood rebuild is <em>designed</em> to look like a cosmetic change to
+the person using it — that is the point of keeping the same task, the same fields and the same order.
+Your job is to hold both truths at once: reassuring on the surface, and precise underneath about which of
+four layers you are standing in.</p>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>Redwood changes only the front end. The HCM data model, security, approvals and Fast Formulas are untouched — it is not a reimplementation.</li><li>The transition mechanism is one profile option per page. Flip it and the quick action opens the Redwood page instead of the classic one.</li><li>A Redwood page is four stacked layers: RUX page shape, JET components, the Visual Builder app, and Fusion logic. Only the Visual Builder layer is yours, and only via an extension.</li><li>“Design Studio” is two tools. TDS answers <em>who and which action</em>; Page Properties answer <em>which page</em>. Scan every request for a role or an action — it routes most of them correctly.</li><li>Page Properties is a fixed list defined by Oracle per page and per release. If the property is not on it, there is no configuration answer at all.</li><li>A field that vanished has usually moved into a region or side panel. Open everything before raising a defect.</li><li>Decompose a request before committing to it, and always verify on the real page in the real pod. Documented capability ≠ available on your page.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Tools: The tool belt — and the one that changes the economics · Learning Workspace</title>
+<meta name="description" content="The complete set of tools an agent can use, what each is genuinely for, and why the business object tool is the one that changes how you scope a project.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t5)" data-slug="the-tool-belt">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 5</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#hcm-ai-detail">Oracle HCM AI in Detail</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Agent Tools: The tool belt — and the one that changes the economics</h1>
+      <p class="lede">The complete set of tools an agent can use, what each is genuinely for, and why the business object tool is the one that changes how you scope a project.</p>
+      <div class="doc-meta"><span class="chip mode-other">AI Agent Studio</span><span class="chip risk-medium">Risk: scoping</span><span class="chip aud">Technical + functional</span></div>
+      <div class="story-meta"><span>⏱ 6 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>What a tool is, and why it is the whole security model</a></li><li><a href="#s1"><span class="n">02</span>The business object tool</a></li><li><a href="#s2"><span class="n">03</span>The full set</a></li><li><a href="#s3"><span class="n">04</span>Deep link, or do it in the agent?</a></li></ol></nav>
+    
+<p class="opener">An agent on its own can only talk. Tools are what let it <em>do</em> things — and one of
+them removes an entire category of work from a project plan.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">What a tool is, and why it is the whole security model<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>An agent with no tools can only produce text. Every useful thing it does, it does through a tool
+&#8212; which makes the tool list simultaneously the capability model and the security model.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Tool</dt><dd>A permitted capability. Read a business object, write a record, call a REST service, invoke a prompt, start a journey. The agent cannot do anything that is not on its list.</dd><dt>Read tools</dt><dd>Fetch data to reason over. Low risk, and still subject to the same security as any other access to that data.</dd><dt>Write tools</dt><dd>Create or update real HCM records. This is the one that changes the economics: an agent can maintain data without a line of integration code &#8212; and can get it wrong at the same speed.</dd><dt>Security inheritance</dt><dd>An agent acts within a security context. Scoping that correctly is the difference between a helpful assistant and a privilege escalation nobody reviewed.</dd><dt>The design rule</dt><dd>Grant the narrowest set of tools that completes the use case. Every extra tool is permanent capability you have to justify later.</dd></dl></div>
+<p>The write tool is the headline, and it deserves the caution that goes with any capability whose
+main virtue is that it removes friction.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The headline</span>
+<h2 id="s1">The business object tool<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>It can <strong>retrieve, update, create or delete</strong> records. You select which objects and which
+fields the agent may use or ignore. And the access is governed by the invoking user's own role-based access —
+the agent cannot reach data the user could not.</p>
+
+<p class="pull">This is the transaction-write path, and <em>no REST development is required</em>.
+<small>If you have scoped integration work for an agent to change records, check this first. It may already
+be done.</small></p>
+
+<p>Field-level selection is the part worth dwelling on. You are not exposing an object — you are exposing a
+chosen subset of it. That is both a security control and a quality control: an agent given twelve relevant
+fields behaves considerably better than one given eighty, including forty it will never need.</p>
+
+<div class="note"><span class="nt">Scoping consequence</span>
+<p>The traditional shape of this work is: define a REST contract, build an integration, handle authentication,
+handle errors, maintain it. The business object tool replaces that with configuration for a large class of
+cases. Rescope accordingly — and rescope <em>honestly</em>, because the saving is real.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The rest</span>
+<h2 id="s2">The full set<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+
+<table>
+<thead><tr><th>Tool</th><th>What it does</th><th>Use it for</th></tr></thead>
+<tbody>
+<tr><td><b>Business object</b></td><td>Read, create, update, delete Fusion records under the user's own access</td><td>Anything transactional. The default answer.</td></tr>
+<tr><td><b>Document</b></td><td>Uploaded policy or contract documents, plus natural-language instructions on how to use them</td><td>Policy advisors. “What does our policy say about…”</td></tr>
+<tr><td><b>Deep link</b></td><td>Hands the user off into a specific page</td><td>When the agent should stop and let the real UI take over</td></tr>
+<tr><td><b>External REST</b></td><td>Internal or external APIs, HTTPS only</td><td>Genuine third-party integration — once you have confirmed a business object cannot do it</td></tr>
+<tr><td><b>Email</b></td><td>Sends interaction summaries</td><td>Audit trails, hand-offs, confirmations</td></tr>
+<tr><td><b>MCP</b></td><td>Model Context Protocol connections</td><td>Tooling that already speaks the protocol</td></tr>
+<tr><td><b>Runtime file processor</b></td><td>Required on a node to process chat attachments</td><td>Anything where a user uploads a file — see below</td></tr>
+</tbody>
+</table>
+
+<div class="note warn"><span class="nt">The file processor is not optional</span>
+<p>If users will attach files, the node must have the runtime file processor enabled. Without it, the
+attachment simply is not available to that node — and the symptom is not an error, it is a node that behaves
+as though no file was provided.</p>
+<p>Limits apply: a handful of files, a modest total size. Design for a paste or a small upload, not a bulk
+transfer.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The design question</span>
+<h2 id="s3">Deep link, or do it in the agent?<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+
+<div class="choose">
+<p class="q">The agent has gathered what it needs and the user must now complete a complex multi-step form.</p>
+<div class="opts">
+<button class="opt" data-right="1"><span class="mk">A</span><span>Deep link them into the real page</span></button>
+<button class="opt" data-right="0"><span class="mk">B</span><span>Rebuild the form as agent widgets</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>A, almost always.</b> The delivered page already has validation, security, approvals, translation and
+accessibility. Recreating that inside an agent means recreating all of it — and <a class="xref" href="5.3-building-a-request-workspace.html">the next story</a> is largely a
+catalogue of what you discover when you try.</p>
+<p>The agent is at its best gathering intent, resolving ambiguity and doing the tedious lookups. Hand off for
+the heavy transactional UI.</p>
+</div>
+</div>
+
+<p>The pattern that works: <strong>let the agent do what a page is bad at</strong> — interpreting a vague
+request, resolving a name to an identifier, pulling together context from several objects — and then hand
+over to the page for what a page is good at.</p>
+
+<p>And before reaching for external REST, confirm a business object genuinely cannot do the job. External
+REST brings authentication, error handling and a maintenance commitment. Business objects bring none of
+those.</p>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>The business object tool reads and writes Fusion records with no REST development, under the invoking user's own access.</li><li>Expose a chosen subset of fields. It is a security control and a quality control at once.</li><li>Enable the runtime file processor on any node that must see a chat attachment — otherwise it silently sees nothing.</li><li>Prefer a deep link into the delivered page over rebuilding complex transactional UI inside the agent.</li><li>Confirm a business object cannot do it before scoping an external REST integration.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

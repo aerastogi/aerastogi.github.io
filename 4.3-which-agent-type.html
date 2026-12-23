@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Types: Which kind of agent should this be? · Learning Workspace</title>
+<meta name="description" content="Conversational, workflow and supervisor agents — what each is genuinely for, which way the platform is moving, and two structural rules that will shape your design whether you plan">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t4)" data-slug="which-agent-type">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 4</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#hcm-ai-basics">Oracle HCM AI — Basics</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Agent Types: Which kind of agent should this be?</h1>
+      <p class="lede">Conversational, workflow and supervisor agents — what each is genuinely for, which way the platform is moving, and two structural rules that will shape your design whether you plan for them or not.</p>
+      <div class="doc-meta"><span class="chip mode-other">AI Agent Studio</span><span class="chip risk-medium">Upgrade risk: medium</span><span class="chip aud">Technical + functional</span></div>
+      <div class="story-meta"><span>⏱ 7 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>What an agent is, and what the choice is between</a></li><li><a href="#s1"><span class="n">02</span>What each type is actually for</a></li><li><a href="#s2"><span class="n">03</span>A conclusion I had to withdraw</a></li><li><a href="#s3"><span class="n">04</span>Where you create an agent decides whether you can reuse it</a></li><li><a href="#s4"><span class="n">05</span>The line between included and chargeable</a></li></ol></nav>
+    
+<p class="opener">Everything in Agent Studio starts with a type choice, and it is made at the point where you
+know least about the problem. Two of the three types look interchangeable for the first week. They are not.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">What an agent is, and what the choice is between<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>&#8220;Agent&#8221; is doing a lot of unearned work in most conversations. In AI Agent Studio it
+has a specific meaning, and the first real decision you make about one is a structural choice you will
+not easily reverse.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Agent</dt><dd>A named, configured thing that takes an input, performs a defined sequence of work &#8212; which may include calling a language model and calling Oracle services &#8212; and returns a result. You build and own all of it.</dd><dt>Tool</dt><dd>A capability you grant the agent: read this business object, write that record, call this REST service, run this prompt. The agent can only ever do what its tools permit.</dd><dt>Workflow-style agent</dt><dd>A defined graph of steps. Predictable, testable, auditable. The model is used at specific points rather than deciding the route. Most enterprise HCM use cases want this.</dd><dt>Model-directed agent</dt><dd>The language model chooses which tools to call and in what order to reach a goal. More flexible, far less predictable, much harder to test and to explain to an auditor.</dd><dt>Why this is hard to undo</dt><dd>The choice shapes the structure, the testing approach and the governance story. Changing it later is usually a rebuild, not a refactor.</dd></dl></div>
+<p>The honest default for HCM work is the predictable one, and the reasoning &#8212; including where I
+initially got it wrong about supervisors &#8212; is below.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The three</span>
+<h2 id="s1">What each type is actually for<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+
+<table>
+<thead><tr><th>Type</th><th>Behaviour</th><th>Reach for it when</th></tr></thead>
+<tbody>
+<tr><td><b>Conversational</b></td><td>The user asks, the agent answers from HCM data plus uploaded policy documents. Read-oriented.</td><td>The need is “answer a question”. Policy advisors, data lookups, “how much leave do I have”.</td></tr>
+<tr><td><b>Workflow</b></td><td>A node graph that executes something — create, update, delete — then summarises and asks for confirmation.</td><td>The need is “do a thing”. <b>The strategic choice for anything transactional.</b></td></tr>
+<tr><td><b>Supervisor</b></td><td>Orchestrates worker agents. Conversational routing between them.</td><td>The need is genuinely conversational routing across several distinct capabilities.</td></tr>
+</tbody>
+</table>
+
+<p class="pull">If it performs a transaction, make it a workflow agent.
+<small>There, the language model is <em>one node among many</em> and the control flow is deterministic — which
+is exactly what you want when the outcome is a record in a production system.</small></p>
+
+<details class="reveal"><summary>Why determinism matters more than it sounds</summary>
+<div class="reveal-body">
+<p>A conversational agent decides what to do each time it is asked. That is a feature when the output is an
+answer, and a serious liability when the output is a change to employment data.</p>
+<p>In a workflow agent, the graph is fixed. Node three always runs after node two. A language-model node
+interprets or generates <em>within</em> a step, but it does not decide the sequence. When something goes
+wrong you can point at a node — and when an auditor asks what happens, you can show them a diagram rather
+than describe a tendency.</p>
+</div></details>
+</section>
+
+<section class="scene">
+<span class="beat">The correction</span>
+<h2 id="s2">A conclusion I had to withdraw<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>I previously recorded, in a knowledge base other people were using, that supervisor agents were being wound
+down and anything built on one was a dead end.</p>
+
+<p>That was too broad, and I corrected it explicitly. The Agent Studio guide includes a full chapter on
+creating custom supervisor-type agents plus several supervisor use-case patterns. <strong>The type is current
+and documented.</strong> What is genuinely deprecated is narrower: one specific delivered agent and one
+specific template from an earlier release.</p>
+
+<div class="vs">
+<div class="bad"><h5>What I wrote</h5><p>“Supervisor agents are being deprecated. Anything built on one is a
+dead end.”</p><p class="muted small">Actionable, memorable, and wrong in a way that would have closed off a
+valid design.</p></div>
+<div class="good"><h5>What was true</h5><p>“Avoid these two specific artifacts. The supervisor type itself is
+current, documented and supported for custom builds.”</p></div>
+</div>
+
+<p>Worth noting <em>how</em> the error happened, because the mechanism is common: I generalised from two real
+deprecation signals to a conclusion about the whole type. The signals were accurate. The generalisation was
+not. In a fast-moving product that is an easy mistake and a costly one — someone could have abandoned a
+sound design on the strength of it.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The rule that reshapes designs</span>
+<h2 id="s3">Where you create an agent decides whether you can reuse it<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+
+<div class="note warn"><span class="nt">Read this before you build anything</span>
+<p>An agent created <strong>inside</strong> an agent team or workflow <strong>cannot be reused</strong>. Only
+agents created in the Agents tab can be shared across teams.</p>
+</div>
+
+<p>This is a structural decision disguised as a convenience. Building an agent inline, where you need it, is
+the path of least resistance — and it permanently welds that agent to that team. The second team that needs
+the same capability gets a copy, and now you maintain two.</p>
+
+<div class="choose">
+<p class="q">You need a small agent that validates a person number. You will probably need it again.</p>
+<div class="opts">
+<button class="opt" data-right="1"><span class="mk">A</span><span>Create it in the Agents tab and reference it</span></button>
+<button class="opt" data-right="0"><span class="mk">B</span><span>Create it inline — move it out later if needed</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>A.</b> There is no “move it out later”. Inline agents are not promotable to shared ones, so B means
+rebuilding it the day a second team needs it — and from then on maintaining two copies that will drift.</p>
+<p>The cost of A is a few extra clicks today. The cost of B is permanent.</p>
+</div>
+</div>
+
+<p>There is a related rule for delivered content: <strong>preconfigured team artifacts cannot be edited
+directly.</strong> The procedure is duplicate the component, edit the copy, remove the original, add the copy
+back. Not difficult — but it means every customisation starts by detaching from the thing Oracle maintains,
+which is precisely the upgrade-posture trade-off you should be making consciously.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The commercial gate</span>
+<h2 id="s4">The line between included and chargeable<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>This catches people, so it belongs in a design discussion rather than a procurement one.</p>
+
+<div class="vs">
+<div class="good"><h5>Included with the SaaS subscription</h5>
+<ul><li>Using delivered templates</li><li>Uploading policy documents</li><li>Adjusting display fields</li>
+<li>Editing prompts and instructions</li></ul>
+<p class="muted small">Described as template use and minor edits.</p></div>
+<div class="bad"><h5>Requires a custom agent subscription</h5>
+<ul><li>Creating new agents</li><li>Adding tools, actions or integrations</li>
+<li>Changing an agent's purpose</li><li>Marketplace agents</li><li>Bringing your own model</li></ul>
+<p class="muted small">Plus fees for premium model use above an allocation.</p></div>
+</div>
+
+<div class="note stop"><span class="nt">Verify this against the actual contract</span>
+<p>Everything on this page about commercial terms came from vendor FAQ material, and commercial terms vary by
+agreement. <strong>Nothing here is safe to quote to a client without checking their contract.</strong> The
+boundary is worth knowing as a <em>design</em> constraint — “adding a tool crosses a commercial line” is
+useful when choosing an approach — but the number comes from procurement, not from you.</p>
+</div>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>If it executes a transaction, build a workflow agent. Deterministic control flow with the model as one node.</li><li>Conversational agents are for answering. Supervisor agents are for genuine routing — the type is current, despite two deprecated artifacts.</li><li>Agents created inside a team cannot be reused. Create anything reusable in the Agents tab, first time.</li><li>Delivered team artifacts cannot be edited in place: duplicate, edit the copy, swap it in — and accept the upgrade trade-off that implies.</li><li>Template use and prompt edits are included; creating agents, adding tools or changing purpose is a commercial step. Confirm against the contract.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

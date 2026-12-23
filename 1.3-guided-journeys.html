@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guided Journeys: The feature that quietly replaced the help documents · Learning Workspace</title>
+<meta name="description" content="Guided Journeys are the most under-used thing in Redwood HCM — and the first place to look when the real complaint is “users do not understand this page”. Including the full story ">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t1)" data-slug="guided-journeys">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 1</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#redwood-basics">Redwood Basics</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Guided Journeys: The feature that quietly replaced the help documents</h1>
+      <p class="lede">Guided Journeys are the most under-used thing in Redwood HCM — and the first place to look when the real complaint is “users do not understand this page”. Including the full story of embedding a video, which went considerably less smoothly.</p>
+      <div class="doc-meta"><span class="chip mode-config">Standard config</span><span class="chip mode-express">Express</span><span class="chip risk-low">Upgrade risk: low</span></div>
+      <div class="story-meta"><span>⏱ 10 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>What a Guided Journey is, and how it differs from a Journey</a></li><li><a href="#s1"><span class="n">02</span>A comprehension problem wearing a UI costume</a></li><li><a href="#s2"><span class="n">03</span>Guidance that lives on the page, not next to it</a></li><li><a href="#s3"><span class="n">04</span>Embedding a video: the setup that looks trivial</a></li><li><a href="#s4"><span class="n">05</span>Two defects hiding behind one symptom</a></li></ol></nav>
+    
+<p class="opener">Two different complaints landed in the same week. One was about an evaluation page: <em>“managers
+cannot work out how to select several people at once.”</em> The other was about position requests: <em>“the
+guidance is in a document nobody opens.”</em> Both were handed to me as UI defects. Neither one was.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">What a Guided Journey is, and how it differs from a Journey<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>Oracle uses the word &#8220;journey&#8221; for two related but genuinely different features, and
+mixing them up will cost you a meeting. Get the distinction straight before anything else.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Journey (a Checklist)</dt><dd>A sequence of tasks assigned to a <strong>person</strong>, usually triggered by a life event &#8212; onboarding, transfer, offboarding. It has an owner, due dates and completion tracking, and it lives in that person's worklist. This is a business process.</dd><dt>Guided Journey</dt><dd>A set of tasks attached to a <strong>page</strong>, or to a region of a page. It renders in the page's help slot, right where the user is working. Nobody is assigned it and nothing is tracked. This is in-context guidance, not a process.</dd><dt>Guided Journey task</dt><dd>One item inside that panel. The types are deliberately plain: rich text, a video, an external link, a document, or an analytic. The rich-text one does most of the real work.</dd><dt>The help slot</dt><dd>A region every Redwood page reserves, courtesy of the RUX page pattern, into which a Guided Journey can be plugged. You do not build it &#8212; it is already there, usually empty.</dd></dl></div>
+<p>Guided Journeys are standard configuration. No Express mode, no Visual Builder, no code. You draft
+them, preview them and activate them, and they version like any other setup object.</p>
+<p>They are also, in my experience, the most under-used feature in Redwood HCM &#8212; which matters
+because a large share of what arrives labelled as a UI defect is not a defect at all.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The reframe</span>
+<h2 id="s1">A comprehension problem wearing a UI costume<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>This is the single most valuable reflex in Redwood work. When a complaint is phrased as “the page is
+wrong”, ask one question first: <strong>is the page actually wrong, or does the user not know what to do
+on it?</strong></p>
+
+<div class="vs">
+<div class="bad"><h5>If the page is genuinely wrong</h5>
+<ul><li>A field is missing, mandatory, or in the wrong place</li><li>A value does not save</li>
+<li>Something behaves differently from the classic page</li></ul>
+<p class="muted small">→ Express mode, or a defect, or a support request.</p></div>
+<div class="good"><h5>If the user does not know what to do</h5>
+<ul><li>“I can't find…”, “I didn't realise you could…”</li><li>Training material exists but nobody reads it</li>
+<li>The same question arrives every intake cycle</li></ul>
+<p class="muted small">→ Guided Journey. Standard configuration. No code.</p></div>
+</div>
+
+<p>The second column is where a surprising share of “Redwood defects” actually belong. And the fix is
+dramatically cheaper than anything in column one.</p>
+</section>
+
+<section class="scene">
+<span class="beat">What it is</span>
+<h2 id="s2">Guidance that lives on the page, not next to it<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>A Guided Journey is a set of tasks attached to a page — or to a region of a page — that renders in the
+page's help slot. The user never leaves. There is no portal, no attachment, no separate link to maintain.</p>
+
+<figure class="dia">
+<svg viewBox="0 0 680 250" role="img" aria-label="A Redwood page with a guided journey attached to its help slot, containing information, video, external link and analytics tasks">
+  <rect class="bx" x="24" y="20" width="390" height="208" rx="10"/>
+  <text x="44" y="48" font-size="14" font-weight="600">Redwood page</text>
+  <rect x="44" y="62" width="350" height="26" rx="5" fill="none" stroke="var(--line)"/>
+  <text x="56" y="80" font-size="11.5" class="dim">action bar</text>
+  <rect x="44" y="98" width="350" height="110" rx="5" fill="none" stroke="var(--line)"/>
+  <text x="56" y="118" font-size="11.5" class="dim">main work region (the grid, the form, the list)</text>
+  <circle cx="376" cy="78" r="11" fill="var(--tc)" opacity=".85"/>
+  <text x="376" y="82" font-size="11" text-anchor="middle" fill="var(--bg-elev)" font-weight="700">?</text>
+
+  <path class="ln" d="M414 78 C 452 78, 452 78, 486 78" stroke-dasharray="4 4"/>
+  <polygon points="486,74 496,78 486,82" fill="var(--ink-faint)"/>
+
+  <rect class="bx" x="496" y="20" width="160" height="208" rx="10"/>
+  <text x="512" y="46" font-size="13" font-weight="600">Guided Journey</text>
+  <rect x="512" y="58"  width="128" height="30" rx="5" fill="none" stroke="var(--line)"/>
+  <text x="524" y="77" font-size="11" class="dim">Information task</text>
+  <rect x="512" y="94"  width="128" height="30" rx="5" fill="none" stroke="var(--line)"/>
+  <text x="524" y="113" font-size="11" class="dim">Video task</text>
+  <rect x="512" y="130" width="128" height="30" rx="5" fill="none" stroke="var(--line)"/>
+  <text x="524" y="149" font-size="11" class="dim">External link</text>
+  <rect x="512" y="166" width="128" height="30" rx="5" fill="none" stroke="var(--line)"/>
+  <text x="524" y="185" font-size="11" class="dim">Document / report</text>
+</svg>
+<figcaption>The journey attaches to the page's help slot. Users stay where they are.</figcaption>
+</figure>
+
+<details class="deep"><summary>Why this beats the embedded-report pattern it replaced<span class="tag">the practical win</span></summary>
+<div class="deep-body">
+<p>The pattern it displaced was: build a report or a help document, attach it near the page or link it from
+a portal, then tell people it exists. Three problems, every time.</p>
+<ul>
+<li><strong>Discovery.</strong> It is somewhere else, so it is found only by people who already know it
+exists — who are not the people who need it.</li>
+<li><strong>Maintenance.</strong> The process changes, the document does not, and nobody notices for a year.</li>
+<li><strong>Versioning.</strong> Three copies circulate and two are wrong.</li>
+</ul>
+<p>A Guided Journey has one copy, versioned through draft and activate, attached to the exact page where
+the question is asked. On the programme I worked on, journeys were tracked as their own configuration
+object with their own profile options — alongside journey templates and the journey console — which tells
+you how central they had become.</p>
+</div></details>
+
+<p>The task types you get are deliberately boring, and that is their strength:</p>
+<table>
+<thead><tr><th>Task type</th><th>Use it for</th></tr></thead>
+<tbody>
+<tr><td>Information / rich text</td><td>Three lines of “here is the thing nobody realises”. The highest-value, lowest-effort task there is.</td></tr>
+<tr><td>Video</td><td>A gesture or interaction that words describe badly. See the warning below.</td></tr>
+<tr><td>External link / report</td><td>The replacement for the embedded-report pattern: the report still exists, it just lives here.</td></tr>
+<tr><td>Document</td><td>The policy that genuinely has to be a document, kept with the task that needs it.</td></tr>
+<tr><td>Analytics</td><td>A relevant figure shown in place, rather than a dashboard somebody must go and find.</td></tr>
+</tbody>
+</table>
+
+<div class="note win"><span class="nt">Start here, every time</span>
+<p>For the evaluation page complaint, the final recommendation was <strong>one line of text</strong> in the
+journey already attached to that page, explaining the interaction people were missing. It loads instantly,
+on every device, with no dependency on anything. It was drafted in minutes.</p>
+<p>Keep reading to see what the ambitious version cost.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The ambitious version</span>
+<h2 id="s3">Embedding a video: the setup that looks trivial<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>A short screen recording of the gesture seemed obviously better than text. The Video task type offers two
+options, and choosing correctly matters:</p>
+
+<table>
+<thead><tr><th>Video Type</th><th>For</th><th>Behaviour</th></tr></thead>
+<tbody>
+<tr><td><code>Embedded URL</code></td><td>Media servers with an embed format — public video platforms</td><td>The provider's own player</td></tr>
+<tr><td><code>Media URL</code></td><td>Servers without an embed format — Oracle's own content server is named explicitly</td><td>An inline HTML5 player, right in the task</td></tr>
+</tbody>
+</table>
+
+<p>Keeping the file inside the Oracle tenancy makes the data-protection conversation much shorter than any
+external platform, so <code>Media URL</code> + the Fusion content server was the route. Note that an
+<em>attachment</em> is not an alternative: attachments download rather than stream, which is poor on a
+phone.</p>
+
+<ol class="steps">
+<li><b>Convert to MP4 (H.264 / AAC) before uploading</b>
+<p>Not optional. A <code>.mov</code> checked in produces a black screen that plays nothing, and gives you no
+diagnostic at all.</p></li>
+<li><b>Check the file in to the content server</b>
+<p>Security group <code>FAFusionImportExport</code>, type <code>digitalmedia</code> where offered. If your
+roles do not permit direct check-in, use <em>Tools → File Import and Export</em> and find the file by its
+auto-generated Content ID.</p></li>
+<li><b>Copy the Web Location from the Content Information page — do not hand-build the URL</b>
+<p>This is the step everyone gets stuck on. The URL contains dispersion directory segments derived from the
+internal document ID. They cannot be constructed by hand.</p></li>
+<li><b>Build the task</b>
+<p>Guided Journey → Create Draft → Tasks → type <code>Video</code>, Video Type <code>Media URL</code>, paste
+the Web Location → Save → Preview → Activate.</p></li>
+</ol>
+
+<p>Four steps. No code, no Visual Builder, no extension. Standard configuration throughout. And then it
+showed a black screen.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The part nobody warns you about</span>
+<h2 id="s4">Two defects hiding behind one symptom<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+
+<div class="choose">
+<p class="q">The task renders, the player appears, and the video is black. What is wrong?</p>
+<p class="hint">Pick the one you would investigate first.</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>The codec — it is probably not H.264</span></button>
+<button class="opt" data-right="0"><span class="mk">B</span><span>Permissions on the content server</span></button>
+<button class="opt" data-right="1"><span class="mk">C</span><span>Look at the network trace before guessing anything</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>Always C.</b> The network trace settled it in under a minute, and it was <em>not</em> the codec —
+although the codec was <em>also</em> broken. There were two independent defects, and guessing would have
+fixed the less important one first and proved nothing.</p>
+</div>
+</div>
+
+<ul class="hunt">
+<li data-r="hit"><span class="mark">1</span><div><p class="h-t">The blocker: the copied URL pointed at an internal host</p>
+<p class="h-d">Three requests, all with <code>status: 0</code> and a zero-byte body. That is a network-layer
+failure, not an HTTP error — the browser never received a single byte, so the codec was never even reached.
+The host was an Oracle-internal address on a non-standard port, unreachable from a user's browser. The Web
+Location had been pasted verbatim; the documentation expects you to replace that host portion with your
+actual pod URL. <strong>It will hand you the internal host on every future upload.</strong></p></div></li>
+<li data-r="half"><span class="mark">2</span><div><p class="h-t">The one behind it: the file was undecodable anyway</p>
+<p class="h-d">The upload was a phone recording — HEVC, portrait, 60&nbsp;fps, and with its index at the very
+end of the file. Fixing the URL alone would have produced the same black screen, and I would have concluded
+the URL fix had failed.</p></div></li>
+</ul>
+
+<details class="reveal"><summary>The encode that actually works in a browser</summary>
+<div class="reveal-body">
+<table>
+<thead><tr><th>Property</th><th>Phone recording</th><th>Browser-safe</th></tr></thead>
+<tbody>
+<tr><td>Video codec</td><td>HEVC</td><td><b>H.264</b></td></tr>
+<tr><td>Index (<code>moov</code>) position</td><td>end of file</td><td><b>start — “faststart”</b></td></tr>
+<tr><td>Pixel format</td><td>full-range</td><td><b>standard TV range</b></td></tr>
+<tr><td>Frame rate</td><td>60 fps</td><td>30 fps</td></tr>
+<tr><td>Size</td><td>14.7 MB</td><td><b>1.3 MB</b></td></tr>
+</tbody>
+</table>
+<p>Same 24 seconds of footage, a ninth of the payload. The index position is the one people miss: with it at
+the end, a browser cannot start playing until it has downloaded the entire file.</p>
+</div></details>
+
+<div class="note stop"><span class="nt">And then it still failed on phones</span>
+<p>With both defects fixed, the video played perfectly on a desktop and the <strong>page stopped finishing
+its load on mobile</strong>. The player requested the whole file in a single range request, and the server
+returned it with no-cache headers — so the full payload was re-fetched on every single page load. A desktop
+absorbs that invisibly. A phone, on the heaviest page in the application, does not.</p>
+<p>The fix was not another encode. It was recognising that the video task had been attached to the wrong
+page. That whole investigation is <a href="3.6-har-driven-root-cause.html">Track 3, story 6</a>.</p>
+</div>
+
+<p class="pull">The one-line text task shipped. The video did not.
+<small>The video capability was real and proven — it just belonged on a lighter page, not on the heaviest
+grid in the application.</small></p>
+
+<figure class="shot-img"><a href="../assets/img/1.3-journey-task-config.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/1.3-journey-task-config.png" alt="The task setup screen showing the Video task type with &lt;code&gt;Media URL&lt;/code&gt; selected and a Task URL populated — plus, if you can, the rendered journey panel on a real page beside it." loading="lazy" decoding="async"></a><figcaption>The task setup screen showing the Video task type with <code>Media URL</code> selected and a Task URL populated — plus, if you can, the rendered journey panel on a real page beside it.</figcaption></figure>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>When the complaint is “users don't understand this page”, the first answer is a Guided Journey — standard config, no code, attached where the question is asked.</li><li>A rich-text task with three good sentences beats an ambitious media task almost every time. Ship that first.</li><li>Guided Journeys are the credible replacement for embedded reports and help documents: one copy, versioned, impossible to miss.</li><li>For video, use <code>Media URL</code> with the Fusion content server, convert to H.264 with a faststart index, and never hand-build the URL.</li><li>The content server returns an internal hostname in the Web Location. You must replace it with your pod URL — every single time.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

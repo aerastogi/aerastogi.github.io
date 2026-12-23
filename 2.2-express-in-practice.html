@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page Properties: The day I stopped assuming and ran the test · Learning Workspace</title>
+<meta name="description" content="Express mode in practice: three attempts to meet one layout requirement, two confident assumptions that turned out to be false, and the habit that would have saved a week.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t2)" data-slug="express-in-practice">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 2</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#redwood-detail">Redwood in Detail</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Page Properties: The day I stopped assuming and ran the test</h1>
+      <p class="lede">Express mode in practice: three attempts to meet one layout requirement, two confident assumptions that turned out to be false, and the habit that would have saved a week.</p>
+      <div class="doc-meta"><span class="chip mode-express">Express</span><span class="chip risk-none">Upgrade risk: none</span><span class="chip aud">Functional + technical</span></div>
+      <div class="story-meta"><span>⏱ 7 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>What a page property actually is</a></li><li><a href="#s1"><span class="n">02</span>“There'll be a density setting”</a></li><li><a href="#s2"><span class="n">03</span>“Then flatten the header — that's where the space is”</a></li><li><a href="#s3"><span class="n">04</span>Asking what the requirement actually was</a></li><li><a href="#s4"><span class="n">05</span>Three assumptions, three tests</a></li></ol></nav>
+    
+<p class="opener">The requirement was small and reasonable: <em>“at normal zoom I can only see two or three
+rows. I have to scroll for everyone.”</em> It took three separate attempts, and the useful part is not the
+answer — it is <em>how each assumption got killed</em>.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">What a page property actually is<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>This story turns entirely on a detail most people never think about: <strong>what kind of input a
+page property gives you</strong>. So it is worth being precise about what one is.</p>
+<p>A page property is a named setting that Oracle publishes for one specific Redwood page, exposed in
+<strong>Visual Builder Studio, Express mode</strong>. You do not define them and you cannot add to them
+&#8212; Oracle decides which properties a page has, and that list can change between quarterly
+releases.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Where they live</dt><dd>Edit the Redwood page in Visual Builder Studio &#8594; Express mode &#8594; page properties. Every property that page supports is listed there, and nothing else is possible. (The Responsive-era equivalent sits under HCM Experience Design Studio &#8212; a different tool for a different surface.)</dd><dt>What they typically control</dt><dd>Feature toggles &#8212; show or hide an AI assist panel, enable a behaviour, switch a default. They are emphatically <em>not</em> layout controls: no height, no spacing, no density, ever.</dd><dt>What they are page-wide</dt><dd>A page property applies to everyone who opens that page. It has no concept of a role or an action. If your requirement names either, you need a rule instead &#8212; a Visual Builder Studio Express rule on a Redwood page, or Transaction Design Studio on a Responsive one.</dd><dt>The input type</dt><dd>This is the trap. Some properties are a dropdown with a fixed list of valid values. Others are a <strong>free-text field</strong> that will accept literally anything you type &#8212; including values that are silently meaningless.</dd></dl></div>
+<p>That last row is the whole story. I assumed a property was a constrained dropdown, built a
+recommendation on that assumption, and never checked. Here is what that cost, and the habit I adopted
+afterwards.</p>
+</section>
+
+<section class="scene">
+<span class="beat">Attempt one</span>
+<h2 id="s1">“There'll be a density setting”<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>Every grid component I have ever met has a density or row-height setting. So the first move was obvious:
+find the Page Properties for that page and look for it.</p>
+
+<p>The documented properties for that page were all feature toggles — whether an AI assist panel appears,
+whether autosave is on, which columns are visible. Nothing about height, density, spacing or row count.
+Not hidden, not undocumented. <strong>Absent.</strong></p>
+
+<p>That is the Express boundary from the previous track, met in the wild. Express mode is Business Rules
+plus Page Properties, and neither has any vocabulary for layout. No amount of searching produces a property
+that does not exist.</p>
+
+<div class="note"><span class="nt">The useful half of a dead end</span>
+<p>“There is no property for this” is a finding, not a failure — provided you can show you checked the right
+place. The way to make it stick is a page property metadata extract: the definitive list for that page in
+that release, not a recollection of what you saw in a menu.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">Attempt two</span>
+<h2 id="s2">“Then flatten the header — that's where the space is”<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>The grid had a three-level stacked column header eating substantial vertical space. Flatten that and
+rows appear. A new requirement was raised to do exactly that.</p>
+
+<p>Before designing anything, one test: <strong>is there a comparable grid elsewhere in the same application
+with a flat header?</strong> There was. A different tab on a related page rendered a single-level header for
+what looked like similar data.</p>
+
+<p class="pull">That one observation upgraded a guess into a live hypothesis.
+<small>If the same component can render flat somewhere else, something is making it flat — and that something
+might be configurable.</small></p>
+
+<p>The candidate was a page property that controlled which columns the grid displayed. The theory: the
+<em>value</em> you put in that property determines how many header levels get generated. Change the value,
+flatten the header.</p>
+
+<div class="choose">
+<p class="q">You have a property, and a theory about which values flatten the header. What do you do next?</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>Open the dropdown and read the valid options</span></button>
+<button class="opt" data-right="1"><span class="mk">B</span><span>Go and look at what kind of field it actually is</span></button>
+<button class="opt" data-right="0"><span class="mk">C</span><span>Try a few plausible values and see what happens</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>B — and this is the whole point of the story.</b> I had been reasoning for some time about “which
+option to choose from the list”. There was no list. The property was a <strong>free-text field</strong>.
+No enumeration to read, no dropdown to open, nothing to constrain a guess.</p>
+<p>Every plan built on “pick the right option” had been built on a field that did not work that way.</p>
+</div>
+</div>
+
+<p>Free text changes the problem completely. You cannot enumerate valid values by inspection, and typing
+plausible-looking tokens into a delivered page property is not engineering — it is hoping. The honest route
+is a metadata extract that tells you the valid token set for that page and release.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The pivot</span>
+<h2 id="s3">Asking what the requirement actually was<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>At this point I went back to the original complaint rather than the derived requirement. The business did
+not want a flat header. They wanted <strong>more rows visible without scrolling</strong>. The flat header was
+my idea about how to achieve that.</p>
+
+<p>Which opens up a different question: how much space is the grid competing with?</p>
+
+<figure class="dia">
+<svg viewBox="0 0 660 260" role="img" aria-label="Vertical space budget of the page: guided journey banner, info message, stacked header, then the visible grid rows">
+  <rect class="bx" x="60" y="20" width="420" height="34" rx="5" fill="var(--amber-wash)" stroke="var(--amber)"/>
+  <text x="76" y="42" font-size="12.5" font-weight="600">Guided journey banner · ~110 px</text>
+  <text x="496" y="42" font-size="11.5" class="faint">removable in Express</text>
+
+  <rect class="bx" x="60" y="60" width="420" height="30" rx="5" fill="var(--amber-wash)" stroke="var(--amber)"/>
+  <text x="76" y="80" font-size="12.5" font-weight="600">Informational message box · ~95 px</text>
+  <text x="496" y="80" font-size="11.5" class="faint">likely removable</text>
+
+  <rect class="bx" x="60" y="96" width="420" height="40" rx="5" fill="var(--rose-wash)" stroke="var(--rose)"/>
+  <text x="76" y="113" font-size="12.5" font-weight="600">Stacked column header · 3 levels</text>
+  <text x="76" y="129" font-size="11.5" class="dim">not changeable in Express — attempt two</text>
+
+  <rect class="bx" x="60" y="142" width="420" height="30" rx="5"/>
+  <text x="76" y="162" font-size="12.5">visible row 1</text>
+  <rect class="bx" x="60" y="176" width="420" height="30" rx="5"/>
+  <text x="76" y="196" font-size="12.5">visible row 2</text>
+  <rect class="bx" x="60" y="210" width="420" height="30" rx="5" opacity=".45"/>
+  <text x="76" y="230" font-size="12.5" class="faint">row 3 — half visible, then scroll</text>
+
+  <path class="ln" d="M40 20 L40 90" stroke="var(--teal)" stroke-width="2"/>
+  <text x="32" y="60" font-size="11.5" text-anchor="end" fill="var(--teal)" font-weight="600">~205 px</text>
+  <text x="32" y="76" font-size="11.5" text-anchor="end" fill="var(--teal)">≈ 5 rows</text>
+</svg>
+<figcaption>The space above the grid was worth about three times the space inside the header.</figcaption>
+</figure>
+
+<p>The chrome above the grid — banner plus message box — came to roughly 200&nbsp;px. About five rows.
+Roughly three times what flattening the header would have delivered, with no code, inside the supported
+mode. <strong>The best available answer had been sitting above the problem the whole time.</strong></p>
+
+<div class="note warn"><span class="nt">One honest caveat, stated up front</span>
+<p>This only works if the page <em>reflows</em> when the chrome shrinks. If the grid is in a fixed-height
+container, removing the banner just leaves white space and gains nothing — in which case there is no Express
+solution at all and the honest answer to the business is an enhancement request.</p>
+<p>That is a thirty-second test: dismiss the message box by hand and watch whether rows appear. Run it before
+you present anything.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The habit</span>
+<h2 id="s4">Three assumptions, three tests<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>Each attempt failed for a different reason, and in each case the thing that resolved it was cheap, fast
+and available from the start.</p>
+
+<table>
+<thead><tr><th>Assumption</th><th>Reality</th><th>What settled it</th></tr></thead>
+<tbody>
+<tr><td>“There's a density property”</td><td>No layout vocabulary in Express at all</td><td>Reading the actual property list for that page</td></tr>
+<tr><td>“It's a dropdown of valid tokens”</td><td>Free text — no enumeration</td><td><b>Looking at the field</b> — ten seconds</td></tr>
+<tr><td>“The header is where the space is”</td><td>The chrome above it was worth 3× more</td><td>Measuring the page instead of staring at the grid</td></tr>
+</tbody>
+</table>
+
+<p class="pull">Not one of those took more than a few minutes to check. All three were assumed for days.
+<small>The expensive part was never the test. It was the time between forming the belief and testing it.</small></p>
+
+<figure class="shot-img"><a href="../assets/img/2.2-free-text-property.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/2.2-free-text-property.png" alt="The page property that looks like it should be a dropdown and is not. A plain text input where a reader expects a list makes the point instantly." loading="lazy" decoding="async"></a><figcaption>The page property that looks like it should be a dropdown and is not. A plain text input where a reader expects a list makes the point instantly.</figcaption></figure>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>Express mode has no vocabulary for layout. If the request involves height, density or spacing, the answer is no — say so early and prove it with a property extract.</li><li>Check what kind of field a property is before reasoning about its values. Free text and a dropdown lead to completely different plans.</li><li>Separate the requirement from your idea about how to meet it. “More rows visible” and “flatten the header” are not the same request.</li><li>Measure the whole page, not the component you are annoyed with. The space was above the grid, not inside it.</li><li>Design the cheapest test that can kill your own hypothesis, and run it before you present the hypothesis.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shadow DOM: I called Oracle's own function and it crashed · Learning Workspace</title>
+<meta name="description" content="Reaching into a delivered component&#x27;s own behaviour: what light DOM buys you, what shadow DOM denies you, and the crash that turned out to explain a mobile defect nobody could repr">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t3)" data-slug="light-dom-shadow-dom-and-a-crash">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 3</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#redwood-advanced">Advanced Redwood</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Shadow DOM: I called Oracle's own function and it crashed</h1>
+      <p class="lede">Reaching into a delivered component's own behaviour: what light DOM buys you, what shadow DOM denies you, and the crash that turned out to explain a mobile defect nobody could reproduce.</p>
+      <div class="doc-meta"><span class="chip mode-advanced">Advanced</span><span class="chip risk-high">Risk: high</span><span class="chip aud">Technical</span></div>
+      <div class="story-meta"><span>⏱ 8 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>Shadow DOM, and why your selector finds nothing</a></li><li><a href="#s1"><span class="n">02</span>Light DOM and shadow DOM decide what is possible</a></li><li><a href="#s2"><span class="n">03</span>Firing the event the component listens for</a></li><li><a href="#s3"><span class="n">04</span>Two ways forward, only one shippable</a></li><li><a href="#s4"><span class="n">05</span>Where the line actually sits</a></li></ol></nav>
+    
+<p class="opener">The grid had a corner cell that selects every row when clicked. It worked with a mouse. On a
+phone it did nothing. So the obvious idea: trigger that behaviour ourselves. What happened instead was more
+useful than success would have been.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">Shadow DOM, and why your selector finds nothing<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>At some point you will write a perfectly correct <code>querySelector</code>, run it on a page where
+you can plainly see the element, and get <code>null</code> back. The explanation is shadow DOM, and it is
+the single most common reason Advanced-mode work stalls.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Light DOM</dt><dd>The ordinary document &#8212; everything your code can see and select by default. The outer <code>&lt;oj-data-grid&gt;</code> tag itself lives here.</dd><dt>Shadow DOM</dt><dd>A separate, encapsulated tree that a web component builds <em>inside</em> itself to render its own internals. It is deliberately walled off: a normal selector cannot see into it. This is a browser feature, not an Oracle restriction.</dd><dt>Why it exists</dt><dd>So a component's internal markup and styles cannot be broken by whatever surrounds it. The encapsulation is the feature. It is also exactly what is in your way.</dd><dt><code>shadowRoot</code></dt><dd>The entry point into that tree, if the component exposes it. Reaching through it works &#8212; and is explicitly reaching into internals Oracle never promised to keep stable.</dd><dt>Delivered handler</dt><dd>A function Oracle's own code defines on a component. Reachable from your code. Reachable is not the same as safe to call, which is what this story is about.</dd></dl></div>
+<p>The episode below is the clearest line I have found between &#8220;extending&#8221; and
+&#8220;interfering&#8221;: I called a function that belonged to Oracle, from a context Oracle never
+intended, and the crash that came back turned out to explain something else entirely.</p>
+</section>
+
+<section class="scene">
+<span class="beat">Ground rules</span>
+<h2 id="s1">Light DOM and shadow DOM decide what is possible<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>A web component can render its internals in two places, and which one it chose quietly governs everything
+you can do to it.</p>
+
+<div class="vs">
+<div class="good"><h5>Light DOM</h5>
+<p>The component's content sits in the ordinary document tree.</p>
+<ul><li><code>document.querySelector</code> finds it</li><li>A stylesheet in <code>document.head</code> reaches it</li>
+<li>Events bubble normally</li></ul></div>
+<div class="bad"><h5>Shadow DOM</h5>
+<p>The internals are encapsulated behind a shadow root.</p>
+<ul><li>Ordinary selectors do not see inside</li><li>Document CSS cannot style it</li>
+<li>You are limited to the component's public property API</li></ul></div>
+</div>
+
+<p>There is no way to reason this out from documentation. You go and look — and on this grid, the probe from
+<a class="xref" href="3.1-crossing-into-advanced.html">the previous story</a> returned an element, which settled it: <strong>light DOM</strong>. Styling and selection
+were both viable.</p>
+
+<p>That is as far as the supported surface goes. The next step was not supported at all.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The experiment</span>
+<h2 id="s2">Firing the event the component listens for<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>If the corner responds to a click, dispatch a click. Three variants were tested:</p>
+
+<div class="codeblock"><span class="lang">console probe — not a shipping approach</span><pre><code>corner.dispatchEvent(new MouseEvent("mousedown", {bubbles:true}));
+corner.dispatchEvent(new MouseEvent("mouseup",   {bubbles:true}));
+// → nothing
+
+corner.dispatchEvent(new PointerEvent("pointerdown", {bubbles:true}));
+corner.dispatchEvent(new PointerEvent("pointerup",   {bubbles:true}));
+// → nothing
+
+corner.dispatchEvent(new MouseEvent("click", {bubbles:true}));
+// → Uncaught TypeError</code></pre></div>
+
+<p>The third one is the interesting result. Not “nothing happened” — <em>a crash inside delivered code</em>:</p>
+
+<div class="codeblock"><span class="lang">stack trace</span><pre><code>TypeError: Cannot read properties of undefined (reading '0')
+    at manageHeaderCursor (…datagrid…)
+    at handleCornerClick   (…datagrid…)</code></pre></div>
+
+<div class="choose">
+<p class="q">Your synthetic click crashed inside the vendor's own handler. Good news or bad?</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>Bad — the approach is dead</span></button>
+<button class="opt" data-right="1"><span class="mk">B</span><span>Good — it just explained the original mobile defect</span></button>
+<button class="opt" data-right="0"><span class="mk">C</span><span>Neutral — synthetic events are unreliable</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>B, decisively.</b> Read the stack. The select-all logic <em>is</em> bound to click and <em>is</em>
+reachable. It fails inside <strong>cursor management</strong> — and a cursor is a <em>mouse</em> concept.</p>
+<p>The handler appears to depend on internal state that only exists once a real mouse has moved over the
+header. On a touch device that state is never created, so it reads <code>undefined</code> and throws.</p>
+<p>Which suggests the original defect is not “select-all is unsupported on mobile”. It is
+<strong>“select-all throws when invoked without mouse state”</strong>. That is a vendor defect, not a design
+decision — and a reproducible crash in delivered code is a far stronger support request than a usability
+complaint.</p>
+</div>
+</div>
+
+<p class="pull">A failed experiment produced the best evidence of the entire investigation.
+<small>The stack trace was preserved in the project log even after the support request was deprioritised.
+Evidence outlives the ticket it was gathered for.</small></p>
+</section>
+
+<section class="scene">
+<span class="beat">The fork</span>
+<h2 id="s3">Two ways forward, only one shippable<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+
+<div class="vs">
+<div class="bad"><h5>Path A — build a better fake event</h5>
+<p>Dispatch <code>mouseover</code> → <code>mousemove</code> → <code>mousedown</code> → <code>mouseup</code> →
+<code>click</code>, each carrying real coordinates, to populate the handler's internal state before the click
+lands.</p>
+<p><b>Worth 30 seconds as an experiment. Never ship it.</b> It depends on <em>undocumented internal
+preconditions of a delivered component</em> — and any update can change them without notice. Emulation had
+already misled this investigation twice, so success here would not even prove it works on a real phone.</p></div>
+<div class="good"><h5>Path B — do the job yourself</h5>
+<p>Set the selection property directly and skip the vendor's handler entirely. Already proven to work. The
+only missing piece was a reliable count of rows.</p>
+<p><b>No dependence on internal state. No crash surface.</b></p></div>
+</div>
+
+<p>Path B won, and the remaining problem was a good one: how do you count rows in a <em>virtualised</em> grid
+that only renders what is on screen?</p>
+
+<ul class="hunt">
+<li data-r="half"><span class="mark">1</span><div><p class="h-t"><code>aria-rowcount</code></p>
+<p class="h-d">The favoured candidate on principle — it is part of the <strong>accessibility contract</strong>,
+so it must reflect the full dataset rather than only rendered rows, sidestepping the virtualisation
+under-count risk entirely. A genuinely good instinct even though it was not what finally worked.</p></div></li>
+<li data-r="hit"><span class="mark">2</span><div><p class="h-t">The data provider's own collection length</p>
+<p class="h-d">What the component itself holds. Validated against a known headcount before being trusted —
+<em>not</em> assumed correct because it looked plausible.</p></div></li>
+</ul>
+
+<div class="note warn"><span class="nt">Three correctness hazards, tracked explicitly</span>
+<p>Any programmatic selection carries them, and it is worth naming them so none is forgotten:</p>
+<ul style="margin-bottom:0">
+<li><strong>Phantom rows</strong> — selecting more than exists</li>
+<li><strong>Virtualisation under-count</strong> — selecting only what is rendered</li>
+<li><strong>Handler crash</strong> — invoking vendor code that throws into the page</li>
+</ul>
+</div>
+
+<p>And a guard went in on top: if the count is not a positive integer, select nothing. A fix that
+occasionally does nothing is recoverable. A fix that selects the wrong people and submits is not.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The rule</span>
+<h2 id="s4">Where the line actually sits<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>By the end, I could state it precisely — not as a principle, but as something earned.</p>
+
+<table>
+<thead><tr><th>What you touch</th><th>Verdict</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Documented public properties via <code>setProperty</code></td><td>✅ Defensible</td><td>A published contract. Revalidate quarterly.</td></tr>
+<tr><td>Classes and styles on light-DOM structure</td><td>⚠️ Medium</td><td>Breaks silently on a restyle</td></tr>
+<tr><td>Invoking internal handlers, synthetic events</td><td>❌ Do not ship</td><td>Depends on undocumented internal state. It crashed.</td></tr>
+<tr><td>Anything inside a shadow root</td><td>❌ Not available</td><td>Use the property API or stop</td></tr>
+</tbody>
+</table>
+
+<p class="pull">The rule is not “never touch internals”. It is: <em>if the solution depends on something you
+cannot see documented and cannot verify holds, do not put it in front of users.</em></p>
+
+<p>And when you do wrap such a call — even experimentally — wrap it in <code>try/catch</code>. The crash above
+proves that invoking a delivered handler can throw an unhandled exception straight into the page a manager is
+using.</p>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>Light DOM means you can select and style it. Shadow DOM means the property API is your only route. Check, do not assume.</li><li>A crash inside vendor code is evidence, not just a failure — read the stack, it often names the real defect.</li><li>Touch-only devices may never create the internal mouse state a handler depends on. That can be the whole mobile bug.</li><li>Prefer doing the job yourself through public properties over invoking internal handlers, even when the handler is reachable.</li><li>Name your correctness hazards explicitly — phantom rows, virtualisation under-count, handler crash — and guard against each.</li><li>A reproducible crash in delivered code is a far stronger support request than a usability complaint. Preserve the stack trace.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile &amp; Device Testing: The simulator lied to me · Learning Workspace</title>
+<meta name="description" content="A practical method for defects that only exist on real devices — including how to get a proper network trace off a locked-down corporate phone with no cable and no developer mode.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t2)" data-slug="the-simulator-lied">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 2</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#redwood-detail">Redwood in Detail</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Mobile &amp; Device Testing: The simulator lied to me</h1>
+      <p class="lede">A practical method for defects that only exist on real devices — including how to get a proper network trace off a locked-down corporate phone with no cable and no developer mode.</p>
+      <div class="doc-meta"><span class="chip mode-advanced">Diagnosis</span><span class="chip risk-none">Upgrade risk: none</span><span class="chip aud">Technical</span></div>
+      <div class="story-meta"><span>⏱ 8 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>Why a phone is a different computer, not a smaller screen</a></li><li><a href="#s1"><span class="n">02</span>“I narrowed the browser and it was fine”</a></li><li><a href="#s2"><span class="n">03</span>Split the question before you chase the cause</a></li><li><a href="#s3"><span class="n">04</span>A locked-down phone, one permitted browser, no cable</a></li><li><a href="#s4"><span class="n">05</span>Evidence tells you who owns the fix</a></li></ol></nav>
+    
+<p class="opener">The worst defects I worked on all shared one property: <em>I could not make them happen.</em>
+Users saw them daily. On my machine, everything was fine. That gap is where weeks disappear.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">Why a phone is a different computer, not a smaller screen<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>Responsive design trains you to think of mobile as a narrower viewport &#8212; same page, fewer
+columns. For Redwood defect work that model is actively misleading, and this story is what happens when
+you trust it.</p>
+<p>A phone differs from a laptop in at least four ways that have nothing to do with width, and any one
+of them can produce a defect that is completely invisible on your desk.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Memory and CPU</dt><dd>A phone browser has a fraction of the headroom and will discard or stall a heavy page that a laptop absorbs without a flicker. Page weight that is theoretical on desktop is decisive on mobile.</dd><dt>The network</dt><dd>Real mobile networks have latency, packet loss and intermittent connectivity. A request that always succeeds on office wifi can fail intermittently on a train &#8212; and intermittent failures are the hardest kind to reproduce.</dd><dt>Caching behaviour</dt><dd>Mobile browsers evict aggressively. Something cached and effectively free on desktop can be re-fetched on every page load on a phone.</dd><dt>The browser engine</dt><dd>On iOS every browser is Safari underneath, whatever its icon. A desktop emulator running Chrome's engine at phone dimensions is not testing the engine your users actually have.</dd></dl></div>
+<p>Device emulation in DevTools changes the first of those not at all, the second only if you
+configure it, the third unreliably, and the fourth never. It simulates the screen. It does not simulate
+the device.</p>
+<p>Which is exactly how I lost time to a defect that would not reproduce.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The trap</span>
+<h2 id="s1">“I narrowed the browser and it was fine”<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>The instinct is right — narrow the desktop window to phone width and reproduce it there. It is fast and
+it is sometimes correct. It is also how I reached two wrong conclusions.</p>
+
+<p>On one defect, narrowing the desktop window <strong>did not reproduce it</strong>, while the real phone
+reproduced it <em>intermittently</em>. That combination is the most expensive one to debug, because it tells
+you two things at once:</p>
+
+<ul class="hunt">
+<li data-r="out"><span class="mark">✕</span><div><p class="h-t">It is not purely about viewport width</p>
+<p class="h-d">If it were, a narrow desktop window would show it every time. Any theory based on a CSS
+breakpoint is now weaker, not stronger.</p></div></li>
+<li data-r="half"><span class="mark">?</span><div><p class="h-t">Intermittent means timing or resources</p>
+<p class="h-d">Something is racing. Network conditions, a slower device, a request that sometimes completes
+in time and sometimes does not. That is a different investigation entirely.</p></div></li>
+</ul>
+
+<p class="pull">A negative result from an emulator is weak evidence. A positive result is useful; “it didn't
+happen” proves almost nothing.</p>
+
+<details class="reveal"><summary>What an emulator genuinely cannot reproduce</summary>
+<div class="reveal-body">
+<ul>
+<li><strong>Touch versus mouse as an input model.</strong> Not just pointer size — a touch device may never
+generate the mouse events a component's internals quietly depend on. This caused a crash inside delivered
+code; the story is in Track 3.</li>
+<li><strong>Device performance.</strong> A desktop absorbs a payload that staggers a phone. A race that never
+loses on your machine loses regularly on theirs.</li>
+<li><strong>Real network conditions.</strong> Mobile data, corporate proxies, inspection appliances.</li>
+<li><strong>Managed-device policy.</strong> The big one, and the one nobody thinks of. See below.</li>
+</ul>
+</div></details>
+</section>
+
+<section class="scene">
+<span class="beat">The order</span>
+<h2 id="s2">Split the question before you chase the cause<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>When desktop and mobile disagree, the valuable move is not another theory. It is an <strong>isolation
+test</strong> — one that distinguishes between two causes that no amount of code-reading can separate.</p>
+
+<p>The clearest example: a journey video task failed on mobile on a particular page. Two possible causes,
+indistinguishable from the symptom.</p>
+
+<div class="vs">
+<div><h5>Theory A — the feature is broken on mobile</h5>
+<p>The video task itself does not work on these devices.</p></div>
+<div><h5>Theory B — the host page is the problem</h5>
+<p>The feature is fine. It was attached to the heaviest page in the application, which was already
+struggling on mobile for unrelated, separately documented reasons.</p></div>
+</div>
+
+<p><strong>The test:</strong> attach the same task to a light page, or open the journey standalone, and try
+it on the same phone.</p>
+
+<table>
+<thead><tr><th>Result</th><th>Meaning</th><th>Who owns the fix</th></tr></thead>
+<tbody>
+<tr><td>Works on the light page</td><td>Feature is sound</td><td>The host page — or move the content</td></tr>
+<tr><td>Fails there too</td><td>Genuinely the feature on mobile</td><td>Escalate with evidence</td></tr>
+</tbody>
+</table>
+
+<p>That single test was worth more than a fourth attempt at re-encoding the file — which is what I was about
+to do. <strong>When you are iterating on one variable and not converging, you are probably varying the wrong
+one.</strong></p>
+</section>
+
+<section class="scene">
+<span class="beat">The constraint</span>
+<h2 id="s3">A locked-down phone, one permitted browser, no cable<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>Then the real constraint arrived: corporate policy permits exactly one browser on managed devices. No
+installing anything. No developer mode. No USB debugging. The phones are managed by an MDM platform.</p>
+
+<p>And that constraint immediately became the leading suspect. Managed browsers carry enterprise policies
+that desktop browsers do not:</p>
+
+<ul>
+<li><strong>URL allow/block rules</strong> that might permit the application paths while a path-scoped rule
+fails to cover the content-server path — despite it being the same host.</li>
+<li><strong>Strict tracking prevention</strong>, data-saver and media-optimisation features.</li>
+<li><strong>SSL inspection or an MDM proxy</strong> — a genuine candidate for breaking range requests on
+larger media, and one that would explain “works on desktop, fails on mobile” precisely.</li>
+</ul>
+
+<div class="choose">
+<p class="q">You need a network trace from that phone. No cable, no developer mode, no new apps.</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>Nothing to be done — ask the user to describe it</span></button>
+<button class="opt" data-right="0"><span class="mk">B</span><span>Get IT to unlock one device for debugging</span></button>
+<button class="opt" data-right="1"><span class="mk">C</span><span>Use the browser's own built-in diagnostic pages</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>C.</b> Modern browsers ship diagnostics that need no cable, no developer mode and no installation. The
+user opens a special page, taps a button, reproduces the fault, and shares a file. It takes a couple of
+minutes and produces a trace you can analyse exactly like a desktop one.</p>
+</div>
+</div>
+
+<table>
+<thead><tr><th>On-device page</th><th>What it gives you</th><th>Priority</th></tr></thead>
+<tbody>
+<tr><td><code>…://net-export</code></td><td>A full network log: start logging, reproduce, stop, share the file. Shows real requests, status codes, and proxy or policy interception.</td><td><b>Highest</b></td></tr>
+<tr><td><code>…://policy</code></td><td>Every enterprise policy applied to the device — URL filtering, media restrictions, proxy configuration.</td><td>High</td></tr>
+<tr><td><code>…://media-internals</code></td><td>Media player events and decoder errors. Names the reason if the device itself is refusing the stream.</td><td>For media faults</td></tr>
+</tbody>
+</table>
+
+<p class="pull">You can get a real trace off a locked-down phone in two minutes. I spent far too long
+believing I could not.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The payoff</span>
+<h2 id="s4">Evidence tells you who owns the fix<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>This is why the trace matters more than the theory. The <em>shape</em> of the failure assigns ownership,
+and ownership is the actual deliverable.</p>
+
+<table>
+<thead><tr><th>What the trace shows</th><th>Owner</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Request blocked by policy or intercepted by a proxy</td><td><b>Endpoint / MDM team</b></td><td>An allowlist entry or an inspection exemption. Not an HCM problem at all.</td></tr>
+<tr><td>A later range request fails where the first succeeded</td><td><b>Vendor</b></td><td>Support request, with both logs attached</td></tr>
+<tr><td>Request succeeds, the player errors anyway</td><td><b>Vendor</b></td><td>Support request, with the media diagnostic attached</td></tr>
+</tbody>
+</table>
+
+<p>Two of those three are support requests and the third is not an HCM problem. Critically:
+<strong>none of them is fixed by changing the file.</strong> Which is exactly what I would have spent another
+week doing.</p>
+
+<div class="note win"><span class="nt">The method, in five lines</span>
+<ol style="margin:0;padding-left:1.2em">
+<li>Reproduce on a real device. Treat an emulator's “no” as weak evidence.</li>
+<li>If desktop and mobile disagree, run an isolation test before theorising.</li>
+<li>Get a trace, not a description. The built-in diagnostics work on managed devices.</li>
+<li>Let the failure shape assign the owner.</li>
+<li>If you are iterating on one variable without converging, you are varying the wrong one.</li>
+</ol>
+</div>
+
+<figure class="shot-img"><a href="../assets/img/2.4-on-device-logging.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/2.4-on-device-logging.png" alt="The browser&#x27;s net-export page on a phone, mid-capture. It makes the “you can do this without a cable” point far better than a description." loading="lazy" decoding="async"></a><figcaption>The browser's net-export page on a phone, mid-capture. It makes the “you can do this without a cable” point far better than a description.</figcaption></figure>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>An emulator failing to reproduce a defect proves almost nothing. Only a real device can clear a mobile defect.</li><li>“Doesn't reproduce on narrow desktop, intermittent on phone” means timing or resources — not a CSS breakpoint.</li><li>When two causes produce the same symptom, design an isolation test instead of adding another theory.</li><li>Managed-device browser policy is a real and under-suspected cause of works-here-fails-there.</li><li>Built-in browser diagnostics give you a usable trace from a locked-down phone with no cable and no developer mode.</li><li>The shape of the failure assigns ownership. That — not a theory — is the deliverable.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

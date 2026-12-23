@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transition Planning: What a transition looks like from the inside · Learning Workspace</title>
+<meta name="description" content="How an enterprise-scale Redwood transition was actually planned, sequenced, tested and signed off — the structure that held it together, and the two things that consistently caused">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t2)" data-slug="anatomy-of-a-transition">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 2</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#redwood-detail">Redwood in Detail</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Transition Planning: What a transition looks like from the inside</h1>
+      <p class="lede">How an enterprise-scale Redwood transition was actually planned, sequenced, tested and signed off — the structure that held it together, and the two things that consistently caused the most damage.</p>
+      <div class="doc-meta"><span class="chip mode-config">Programme</span><span class="chip risk-low">Upgrade risk: structural</span><span class="chip aud">Functional + PM</span></div>
+      <div class="story-meta"><span>⏱ 9 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>What is actually being transitioned, and by what mechanism</a></li><li><a href="#s1"><span class="n">02</span>One quick action, one switch, one tail</a></li><li><a href="#s2"><span class="n">03</span>Buckets, clusters and sequence</a></li><li><a href="#s3"><span class="n">04</span>Six gates, and only one of them is technical</a></li><li><a href="#s4"><span class="n">05</span>Blocked pages and the blocker flag</a></li><li><a href="#s5"><span class="n">06</span>Four different things people call “raising it with Oracle”</a></li><li><a href="#s6"><span class="n">07</span>Two things that cost the most</a></li></ol></nav>
+    
+<p class="opener">People picture a transition as a date. A weekend, a cutover, a new look on Monday. What it
+actually is: <em>a few hundred profile options</em>, flipped in a deliberate order over many months, each one
+dragging testing, training material, defects and an occasional support request behind it.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">What is actually being transitioned, and by what mechanism<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>&#8220;Moving to Redwood&#8221; sounds like a release upgrade with a date on it. It is not. Oracle
+is not switching anything off for you, and there is no single moment when the old world ends. What
+actually exists is a long list of independent switches, each covering one screen, which <em>you</em>
+turn on when <em>you</em> are ready.</p>
+<p>That changes the nature of the work completely. It is not a migration project. It is a few hundred
+small change projects that have to be sequenced, and the sequencing is the hard part.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Quick action</dt><dd>The named entry point a user clicks &#8212; &#8220;Change Assignment&#8221;, &#8220;Manage Departments&#8221;. This is the unit of transition. One quick action moves at a time.</dd><dt>Profile option</dt><dd>The site-level switch that decides whether a quick action opens the classic page or the Redwood one. Named like <code>ORA_PER_DEPARTMENTS_REDWOOD_ENABLED</code>. Set it to <code>Y</code> and that screen has moved.</dd><dt>Bucket</dt><dd>A planning group of quick actions released together. Grouping by delivery wave, not by module, is what makes the testing and communications manageable.</dd><dt>Cluster</dt><dd>Quick actions that are functionally entangled &#8212; they share a flow, or a user does them in sequence. These have to move together or users end up crossing between two interface styles mid-task.</dd><dt>Gate</dt><dd>The agreed set of conditions that must hold before a bucket is allowed into production. The gate is what stops the programme from becoming a series of surprises.</dd></dl></div>
+<p>The two concepts that save the most pain are <em>cluster</em> and <em>gate</em>. Clusters stop you
+shipping a half-converted process. Gates stop you shipping on optimism. Here is how all of this looked
+when it was carrying real weight.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The unit of work</span>
+<h2 id="s1">One quick action, one switch, one tail<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>The atom of the whole programme is not a page. It is a <strong>quick action</strong> — the thing a user
+clicks — paired with the profile option that decides whether it opens the Redwood version or the classic one.</p>
+
+<div class="codeblock"><span class="lang">the switch</span><pre><code>Quick action : Manage Departments
+Profile opt. : ORA_PER_DEPARTMENTS_REDWOOD_ENABLED
+             + ORA_PER_ORACLE_SEARCH_DEPARTMENTSLOV_ENABLED
+Cluster      : Position / Job / Organisation
+Status       : DEV1 config → security review → guided review → TEST → PROD</code></pre></div>
+
+<p>Note the second profile option. Several pages need more than one — a page switch plus a search or
+list-of-values switch. Missing the companion option gives you a Redwood page whose dropdowns behave like the
+old ones, which generates a confusing defect that is really a configuration gap.</p>
+
+<p class="pull">Track the pair, not the page.
+<small>Half the early “Redwood defects” on any programme are a profile option that was never turned on.</small></p>
+</section>
+
+<section class="scene">
+<span class="beat">The structure</span>
+<h2 id="s2">Buckets, clusters and sequence<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>A few hundred quick actions cannot be managed as a list. They were organised on two axes at once, and
+both mattered.</p>
+
+<div class="vs">
+<div><h5>Buckets — <em>when</em></h5>
+<p>Sequenced waves. Bucket 1 is a deliberately small pilot: enough pages to prove the process end to end,
+few enough that a problem is survivable. Later buckets get larger as the machine warms up.</p>
+<p class="muted small">Each bucket runs in cycles — a first pass, then a second pass for everything that
+came back.</p></div>
+<div><h5>Clusters — <em>who</em></h5>
+<p>Functional groupings: personal administration, position/job/organisation, skills and qualifications,
+journeys, performance, workforce compensation. A cluster maps to a team, a test group and a set of
+stakeholders.</p>
+<p class="muted small">This is what makes defect patterns visible. Defects cluster by cluster.</p></div>
+</div>
+
+<details class="deep"><summary>Why the pilot bucket is worth its disproportionate cost<span class="tag">lesson</span></summary>
+<div class="deep-body">
+<p>The pilot is not about the pages in it. It is about discovering every <em>process</em> defect while the
+blast radius is small: that your security review step is missing a role, that the guided review needs twice
+the scheduled time, that your test users cannot reach half the pages, that training material is produced
+too late to be reviewed.</p>
+<p>Every one of those is cheap to fix across eight pages and brutal across eighty. The pages in the pilot
+matter far less than the honesty of the retrospective after it.</p>
+</div></details>
+</section>
+
+<section class="scene">
+<span class="beat">The pipeline</span>
+<h2 id="s3">Six gates, and only one of them is technical<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>Each quick action walks the same path. Describing it as "config and test" hides the two steps that
+actually catch things.</p>
+
+<ol class="steps">
+<li><b>Analysis in a dev pod</b>
+<p>Turn it on somewhere nobody cares about. What does the Redwood page actually look like for <em>our</em>
+configuration? Which fields moved? Which flexfield did not come across? Is the page even complete in this
+release? A surprising number of items stop right here, parked until a later quarterly update.</p></li>
+<li><b>Configuration</b>
+<p>Enable the profile options, apply the Express-mode rules, attach the Guided Journey. The shortest step
+in the chain, and the one everybody thinks is the whole job.</p></li>
+<li><b>Security review</b>
+<p>The Redwood page can use different privileges from the classic one. A page that works perfectly for a
+configurator and not at all for a line manager is the single most common nasty surprise. <strong>Never test
+only with your own access.</strong></p></li>
+<li><b>Guided review with the business</b>
+<p>Walk the real users through it before formal testing. Not a sign-off — an expectation-setting exercise.
+This is where “the field has moved into the side panel” gets explained once instead of arriving forty times
+as defects.</p></li>
+<li><b>System test, then acceptance test</b>
+<p>Scripted test cases per quick action. Defects logged with a cluster, a priority and a blocker flag —
+see below, because the blocker flag is the one that runs the programme.</p></li>
+<li><b>Production</b>
+<p>And immediately into the quarterly-update cycle, where everything shipped gets revalidated four times a
+year, forever.</p></li>
+</ol>
+</section>
+
+<section class="scene">
+<span class="beat">The thing that actually runs it</span>
+<h2 id="s4">Blocked pages and the blocker flag<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>Every defect carried a yes/no field: <strong>is this a blocker?</strong> That single boolean did more to
+run the programme than any status report, because it answers the only question leadership really has —
+<em>can this page go live or not?</em></p>
+
+<div class="choose">
+<p class="q">A setup page has a defect: a dropdown is missing a value. Blocker?</p>
+<p class="hint">Only administrators ever open this page.</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>Yes — a missing value is incorrect behaviour</span></button>
+<button class="opt" data-right="1"><span class="mk">B</span><span>No — it is a setup page, used rarely, by people who can be told</span></button>
+<button class="opt" data-right="0"><span class="mk">C</span><span>Yes — hold the whole cluster until it is fixed</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>No.</b> And writing that reasoning down in the defect is as important as the decision. The comments
+that proved most useful months later all looked like this: <em>“Setup page, not a blocker. Can be fixed if
+required.”</em> <em>“Workaround possible but the page is blocked anyway.”</em> <em>“Will be fixed as part of
+the next quarterly update.”</em></p>
+<p>Each one tells a future reader why the item is still open and that somebody thought about it. Defects
+without that reasoning get re-litigated every month.</p>
+</div>
+</div>
+
+<p>“Blocked” pages are their own category and worth naming explicitly. A page can be blocked because the
+functionality is genuinely incomplete in the current release — in which case <strong>stop working on its
+defects.</strong> Several items on the tracker read, in effect, <em>“will be fixed once the page is
+unblocked”</em>. Fixing cosmetic defects on a page that cannot go live is a very efficient way to waste a
+sprint.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The escalation ladder</span>
+<h2 id="s5">Four different things people call “raising it with Oracle”<a class="anchor" href="#s5" aria-label="Link to this section">#</a></h2>
+<p>These are not interchangeable, they have wildly different lead times, and mixing them up damages your
+credibility with both the client and Oracle.</p>
+
+<table>
+<thead><tr><th>Route</th><th>Use when</th><th>Realistic outcome</th></tr></thead>
+<tbody>
+<tr><td><b>Support request</b></td><td>Delivered functionality is demonstrably broken</td><td>A fix, a workaround, or “working as designed” — which is itself useful information</td></tr>
+<tr><td><b>Enhancement request / Idea</b></td><td>It works as designed and the design does not meet the need</td><td>Slow. Plan as if the answer is no.</td></tr>
+<tr><td><b>Customer Connect post</b></td><td>You suspect you are not the first</td><td>Often the fastest real answer available, and free</td></tr>
+<tr><td><b>Patch / update note</b></td><td>Already acknowledged and scheduled</td><td>Track the release, re-test after it lands</td></tr>
+</tbody>
+</table>
+
+<div class="note warn"><span class="nt">Split the ticket</span>
+<p>A hard-won one. If a single support request contains both <em>“the documentation is wrong”</em> and
+<em>“this crashes”</em>, there is a real risk the documentation gets corrected and the whole ticket is
+closed as resolved. The crash never gets looked at.</p>
+<p><strong>Raise them separately.</strong> One ticket, one defect, one outcome you can hold somebody to.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">What I would change</span>
+<h2 id="s6">Two things that cost the most<a class="anchor" href="#s6" aria-label="Link to this section">#</a></h2>
+
+<ul class="hunt">
+<li data-r="out"><span class="mark">1</span><div><p class="h-t">Testing with the wrong user</p>
+<p class="h-d">More than once, a defect was investigated for days and turned out to be a test account without
+the right data or privileges. A page that “does not show the team” because the test manager has no reports
+is not a defect. Build a small, documented set of test users with known data shapes <em>before</em> the pilot
+bucket, and record which one each test was run with.</p></div></li>
+<li data-r="out"><span class="mark">2</span><div><p class="h-t">Treating training material as a downstream task</p>
+<p class="h-d">Screens changed, material was written against the old screens, and it was discovered during
+acceptance testing. Material has to be adjusted <em>per quick action</em>, inside the same bucket, by someone
+who saw the guided review — not in a separate stream that catches up later.</p></div></li>
+</ul>
+
+<p class="pull">The technical work was rarely the constraint. Sequencing, access and evidence were.</p>
+
+<figure class="shot-img"><a href="../assets/img/2.1-tracker.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/2.1-tracker.png" alt="A cropped view of the transition tracker: a few rows showing quick action, cluster, bucket, profile option and status columns. Seeing the real shape of it communicates the scale better than any description." loading="lazy" decoding="async"></a><figcaption>A cropped view of the transition tracker: a few rows showing quick action, cluster, bucket, profile option and status columns. Seeing the real shape of it communicates the scale better than any description.</figcaption></figure>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>The unit of work is a quick action plus its profile option — and some pages need a companion search or LOV option too.</li><li>Organise on two axes: buckets for sequence, clusters for ownership and defect patterns.</li><li>The security review and the guided review catch more than system testing does. Never test only with your own access.</li><li>A blocker flag with written reasoning is the single most valuable field on a defect tracker.</li><li>Stop fixing defects on a blocked page. And split support requests so a documentation correction cannot close a crash.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

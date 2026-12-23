@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Express vs Advanced: Three doors, and only one is supported · Learning Workspace</title>
+<meta name="description" content="A decision framework for every Redwood change request — and the sentence in Oracle&#x27;s documentation that I wish I had read on day one, not three months in.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t1)" data-slug="three-doors">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 1</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#redwood-basics">Redwood Basics</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>Express vs Advanced: Three doors, and only one is supported</h1>
+      <p class="lede">A decision framework for every Redwood change request — and the sentence in Oracle's documentation that I wish I had read on day one, not three months in.</p>
+      <div class="doc-meta"><span class="chip mode-express">Express</span><span class="chip mode-advanced">Advanced</span><span class="chip risk-high">Risk: read this before you build</span></div>
+      <div class="story-meta"><span>⏱ 8 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>Four ways to change a Redwood page, and what each one costs</a></li><li><a href="#s1"><span class="n">02</span>Four buckets, in strict order</a></li><li><a href="#s2"><span class="n">03</span>“Express mode is the only mode supported by HCM”</a></li><li><a href="#s3"><span class="n">04</span>What Express mode can and cannot do</a></li><li><a href="#s4"><span class="n">05</span>When Express cannot do it, change the problem</a></li></ol></nav>
+    
+<p class="opener">Three months into a build, I went looking for documentation to back up a design decision.
+I found a sentence that did not back it up at all. It <em>undermined the whole approach</em> — and it had
+been sitting in public documentation the entire time.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">Four ways to change a Redwood page, and what each one costs<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>Every request to change an Oracle HCM screen can be met in one of four places, and they are not
+equivalent. They differ by an order of magnitude in effort, and by rather more than that in long-term
+risk. Before the story makes sense, you need to know what the four are and, crucially, what the words
+<em>Express</em> and <em>Advanced</em> actually name.</p>
+<p>These are not difficulty levels or licence tiers. They are two different <strong>extension
+mechanisms</strong>, built on different technology, with different support positions from Oracle.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Standard configuration</dt><dd>The HCM setup you already know &#8212; lookups, value sets, flexfields, approval rules, descriptive text. Nothing Redwood-specific. Zero upgrade risk because you are using the product as designed.</dd><dt>Express mode</dt><dd>For a Redwood page: configuration through <strong>Visual Builder Studio, Express mode</strong>. It contains exactly two things — <em>business rules</em> (by role and action) and <em>page properties</em> (a fixed list of switches Oracle publishes per page). Declarative, no code, supported. The Responsive-era equivalent, <em>Transaction Design Studio</em>, lives in HCM Experience Design Studio and is a different tool for a different surface.</dd><dt>Advanced mode</dt><dd>A <strong>Visual Builder extension</strong> &#8212; your own application, containing real JavaScript, that attaches itself to a page Oracle delivered. Anything Express cannot do lives here. So does all of the risk.</dd><dt>A different tool entirely</dt><dd>Fast Formula, HDL or HSDL, BI Publisher, an HCM Extract, a REST integration. Sometimes the correct answer to a request about a screen is that it is not a screen problem at all.</dd></dl></div>
+<p>The order above is a ladder, not a menu. You are only entitled to step down a rung when the rung
+above genuinely cannot carry the requirement &#8212; and a surprising number of &#8220;Redwood
+problems&#8221; turn out to be standard configuration that was never done.</p>
+<p>What follows is what happened when I went looking for documentation to justify a decision already
+taken, and found a sentence that undermined it.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The framework</span>
+<h2 id="s1">Four buckets, in strict order<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>Every incoming request gets sorted into one of four buckets. The order is not a preference. It is a
+cost-and-risk ladder, and you are only allowed to move down a rung when the rung above genuinely cannot
+carry the requirement.</p>
+
+<ol class="steps">
+<li><b>Standard configuration</b>
+<p>Lookups, flexfields, approval rules, value sets, descriptive text. Zero upgrade risk, zero code. A
+surprising number of “Redwood problems” are actually un-done standard configuration.</p></li>
+<li><b>Express mode</b>
+<p>Rules and properties, declared rather than coded. On Redwood pages: <b>Visual Builder Studio, Express
+mode</b> — business rules and page properties, both of them there. On Responsive pages: Transaction
+Design Studio, in HCM Experience Design Studio. Supported, revalidate each quarter. This is where the
+great majority of real requests land.</p></li>
+<li><b>Advanced mode</b>
+<p>A Visual Builder <b>extension</b> that attaches to a delivered page. Note the distinction from the rung
+above: being inside VB Studio is not the line — writing an extension is. Powerful, and the moment you
+cross it you own that code forever. Flag the risk in writing.</p></li>
+<li><b>A different tool entirely</b>
+<p>Fast Formula, HDL/HSDL, BI Publisher, a REST integration. Sometimes the correct answer to a UI request
+is that it is not a UI problem.</p></li>
+</ol>
+
+<div class="choose">
+<p class="q">“The grid only shows three rows on a normal laptop screen. Make it taller.”</p>
+<p class="hint">Sort it. Which bucket?</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>Express — there must be a density or row-count property</span></button>
+<button class="opt" data-right="1"><span class="mk">B</span><span>None of them cleanly — and that is the real finding</span></button>
+<button class="opt" data-right="0"><span class="mk">C</span><span>Advanced — write some CSS and move on</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>None of them cleanly.</b> This was a real request. Express mode has exactly two components —
+Business Rules and Page Properties — and neither has any concept of height, density or layout. The
+documented properties on that page turned out to be feature toggles (<code>SHOW_AI_ASSIST</code> and
+friends), not sizing.</p>
+<p>Advanced mode <em>can</em> do it with CSS. Whether you <em>should</em> is the rest of this story.</p>
+</div>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The sentence</span>
+<h2 id="s2">“Express mode is the only mode supported by HCM”<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>That is close to verbatim from Oracle's own overview of Redwood application extensions. The companion
+line about Advanced mode reads, in effect: <em>this isn't supported by HCM, SCM and Procurement.</em></p>
+
+<p class="pull">We had an approval ticket in flight describing an Advanced-mode implementation — and Oracle's
+public documentation described that mode as unsupported for HCM.
+<small>The worst possible way to discover this is to have the client's own Oracle contact point it out first.</small></p>
+
+<p>So the honest thing to do was raise it immediately, as a separate decision, before the ticket was signed.
+Not as a footnote in a risk column. The existing ticket wording said “Medium–High upgrade risk”, which was
+now far too soft. The real statement was: <strong>this mode is documented as unsupported for our product
+family, and here is why we are proposing it anyway.</strong></p>
+
+<details class="reveal"><summary>So does that mean never use Advanced mode?</summary>
+<div class="reveal-body">
+<p>No — and this is where nuance matters more than a rule. In practice:</p>
+<ul>
+<li>Advanced-mode extensions <strong>do work</strong>. I implemented several that behaved exactly as
+designed. “Unsupported” is not “blocked”.</li>
+<li>It means Oracle will not help you when a quarterly update breaks it, and it weakens your position in a
+support request.</li>
+<li>So it becomes a <em>business</em> decision, not a technical one — and the business can only make it if
+someone tells them the truth in writing.</li>
+</ul>
+<p>The shift that mattered was not abandoning Advanced mode. It was making sure nobody signed off on it
+believing it was a supported path.</p>
+</div></details>
+</section>
+
+<section class="scene">
+<span class="beat">Express mode, precisely</span>
+<h2 id="s3">What Express mode can and cannot do<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>Vague beliefs about Express mode cause more wasted effort than any other single thing. Here is the real
+boundary, checked against documentation rather than memory.</p>
+
+<table>
+<thead><tr><th>Request</th><th>Express?</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Hide or show a field</td><td>✅ Yes</td><td>Core Business Rules capability</td></tr>
+<tr><td>Make a field required / read-only</td><td>✅ Yes</td><td>Core Business Rules capability</td></tr>
+<tr><td>Hide a UI element — action button, message box</td><td>✅ Yes</td><td>Documented, but page-dependent</td></tr>
+<tr><td>Rename or reorder a region</td><td>✅ Usually</td><td>Needs the page to expose it, or a dynamic container</td></tr>
+<tr><td>Default and validate a field value</td><td>✅ Yes</td><td>Business Rules</td></tr>
+<tr><td>Attach a Guided Journey</td><td>✅ Yes</td><td>Explicitly supported — see <a class="xref" href="1.3-guided-journeys.html">the next story</a></td></tr>
+<tr><td>Change height, density or spacing</td><td>❌ No</td><td>Layout and CSS are outside both components</td></tr>
+<tr><td>Flatten a nested column header</td><td>❌ No</td><td>No header-depth property exists</td></tr>
+<tr><td>Change how a component behaves</td><td>❌ No</td><td>That is Advanced mode by definition</td></tr>
+</tbody>
+</table>
+
+<div class="note warn"><span class="nt">The trap</span>
+<p>“Documented as capable” is not “available on this page”. Oracle's own wording is that available
+modifications depend on the specific page. I have checked a capability against documentation, found it
+listed, gone to the page — and the element simply was not exposed there. <strong>Always verify on the
+actual page in the actual pod before you promise anything.</strong></p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The reframe</span>
+<h2 id="s4">When Express cannot do it, change the problem<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>Back to the grid that only showed three rows. Express mode cannot make a grid taller. But that was never
+really the requirement — the requirement was <em>“I want to see more rows without scrolling”</em>.</p>
+<p>You cannot grow the grid in Express mode. You <em>can</em> shrink what sits above it.</p>
+
+<ul class="hunt">
+<li data-r="out"><span class="mark">✕</span><div><p class="h-t">Make the grid taller</p>
+<p class="h-d">No Express property for height. Dead end.</p></div></li>
+<li data-r="out"><span class="mark">✕</span><div><p class="h-t">Flatten the stacked column header</p>
+<p class="h-d">Tested directly. No header-depth property exists. Dead end, and confirmed by experiment rather than assumed.</p></div></li>
+<li data-r="hit"><span class="mark">✓</span><div><p class="h-t">Remove the chrome above the grid</p>
+<p class="h-d">The guided journey banner plus an informational message box came to roughly 200&nbsp;px — about five rows. Roughly three times what flattening the header would have won, with no code and inside the supported mode.</p></div></li>
+</ul>
+
+<p>There was one gate before promising it, and it was a thirty-second test: <strong>dismiss the info box by
+hand and watch what happens.</strong></p>
+
+<div class="vs">
+<div class="good"><h5>Rows appear</h5><p>The page reflows when the chrome shrinks. The Express path works,
+and we can quantify the win precisely.</p></div>
+<div class="bad"><h5>Nothing moves</h5><p>The grid box does not grow into reclaimed space. Removing the
+banner wins nothing — and there is <em>no</em> Express solution at all. Report that honestly and raise an
+enhancement request.</p></div>
+</div>
+
+<p class="pull">Design the cheap test that can kill your own proposal, and run it before you present the
+proposal.<small>Thirty seconds of clicking replaced what would otherwise have been a week of configuration
+and an awkward conversation.</small></p>
+
+<figure class="shot-img"><a href="../assets/img/1.2-express-scope.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/1.2-express-scope.png" alt="Visual Builder Studio in Express mode showing the two components — business rules and page properties — and, ideally, a page&#x27;s property list so readers can see these really are feature toggles rather than layout controls." loading="lazy" decoding="async"></a><figcaption>Express mode, in full. Two components, and neither of them can move a pixel.</figcaption></figure>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>Sort every request into one of four buckets before estimating: standard config → Express → Advanced → a different tool.</li><li>Oracle documents Express as the only supported extension mode for HCM. Advanced mode works, but it is a business decision made with that fact stated in writing.</li><li>Express mode is exactly two components: Business Rules and Page Properties. No layout, no height, no CSS, ever.</li><li>Documented capability ≠ available on your page. Verify on the real page before promising.</li><li>When the supported mode cannot meet the requirement, attack a different variable. You could not grow the grid — you could shrink everything above it.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

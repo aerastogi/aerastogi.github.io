@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSS &amp; Styling: Styling a page with no stylesheet · Learning Workspace</title>
+<meta name="description" content="Injecting a stylesheet at runtime from an action chain, the guard that stops it stacking, the collision nobody expects, and the two limitations you must declare before shipping.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t3)" data-slug="css-from-an-action-chain">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 3</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#redwood-advanced">Advanced Redwood</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>CSS &amp; Styling: Styling a page with no stylesheet</h1>
+      <p class="lede">Injecting a stylesheet at runtime from an action chain, the guard that stops it stacking, the collision nobody expects, and the two limitations you must declare before shipping.</p>
+      <div class="doc-meta"><span class="chip mode-advanced">Advanced</span><span class="chip risk-medium">Upgrade risk: medium</span><span class="chip aud">Technical</span></div>
+      <div class="story-meta"><span>⏱ 7 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>Why there is nowhere to put a stylesheet</a></li><li><a href="#s1"><span class="n">02</span>If you can reach the document, you can write to it</a></li><li><a href="#s2"><span class="n">03</span>The two-minute test that saved the build</a></li><li><a href="#s3"><span class="n">04</span>Two of them, and the second is nastier</a></li><li><a href="#s4"><span class="n">05</span>Two limitations you state before you ship</a></li></ol></nav>
+    
+<p class="opener">The design needed one visual change on a delivered component — a tinted corner cell with a
+short hint appended to it. And the blocker raised was reasonable: <em>“there is no means to apply CSS at the
+page level here.”</em></p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">Why there is nowhere to put a stylesheet<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>In ordinary web work, changing how something looks means editing a CSS file. In Redwood HCM that
+option does not exist, and understanding why is what makes the technique in this story make sense.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Express mode cannot style anything</dt><dd>Business Rules and Page Properties have no concept of colour, height, spacing or density. Not a limitation to work around &#8212; there is simply no such input.</dd><dt>You cannot edit Oracle's stylesheet</dt><dd>The delivered CSS belongs to Oracle's application. It is replaced on every update. Nothing you put there would survive, even if you could get at it.</dd><dt>Your extension has no page-level style hook</dt><dd>There is no supported &#8220;add custom CSS to this delivered page&#8221; setting. This is the sentence that stops most people, and it is accurate as far as it goes.</dd><dt>But CSS is just a DOM node</dt><dd>A stylesheet is a <code>&lt;style&gt;</code> element in the document. Your action chain runs with full access to that document. It can create one.</dd></dl></div>
+<p>That last step is the whole trick, and it deserves a warning alongside it: a technique being
+possible is not the same as it being wise. This story covers both halves &#8212; how to do it, and the
+conditions under which I would actually sign it off.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The unlock</span>
+<h2 id="s1">If you can reach the document, you can write to it<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>The previous stories established that an action chain on a delivered page reaches
+<code>document</code>. And if you can reach <code>document</code>, you do not need a stylesheet pipeline —
+<strong>you can create the stylesheet yourself at runtime.</strong></p>
+
+<div class="codeblock"><span class="lang">style injection, guarded</span><pre><code>const STYLE_ID = "grid-enhancements";
+
+function injectStyleOnce() {
+  if (document.getElementById(STYLE_ID)) return;   // the guard
+  const el = document.createElement("style");
+  el.id = STYLE_ID;
+  el.textContent = `
+    .grid-hint { background:#f4f4f5; border:1px solid #1a1a1a;
+                 border-radius:4px; cursor:pointer; }
+    .grid-hint::after { content:" (select all)"; font-size:.75rem;
+                        white-space:nowrap; }`;
+  document.head.appendChild(el);
+}</code></pre></div>
+
+<p>Then the class is applied through the component's own property, not by touching the DOM:</p>
+
+<div class="codeblock"><pre><code>grid.setProperty("header.row.label.className", "grid-hint");</code></pre></div>
+
+<p>Three lines of concept. The interesting part is everything around them.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The probe</span>
+<h2 id="s2">The two-minute test that saved the build<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>Before building any of it, one console probe:</p>
+
+<div class="codeblock"><span class="lang">console probe</span><pre><code>grid.setProperty("header.row.label.className", "grid-hint");
+console.log(document.querySelector(".grid-hint"));</code></pre></div>
+
+<p>If that returns an element, it proves <strong>two</strong> things at once.</p>
+
+<div class="vs">
+<div class="good"><h5>Returns an element</h5>
+<ul><li>The property <strong>binds</strong> on the delivered component</li>
+<li>The target lives in the <strong>light DOM</strong> — so a stylesheet in <code>document.head</code> can
+reach it, and the <code>::after</code> text will render</li></ul></div>
+<div class="bad"><h5>Returns null</h5>
+<p>The component renders that part inside a <strong>shadow root</strong>. Document-level CSS cannot pierce it.
+The chain would deploy, show nothing at all, and give you <em>no diagnostic whatsoever</em>.</p></div>
+</div>
+
+<p class="pull">Two minutes of transient console work, against a build that would otherwise have failed
+silently.<small>It came back with an element. The build went ahead, and the corner rendered exactly as
+predicted.</small></p>
+
+<details class="reveal"><summary>The fallback that was ready if it had come back null</summary>
+<div class="reveal-body">
+<p>Set an inline <code>style</code> through the property instead of a class name. That needs no stylesheet at
+all, so shadow DOM is irrelevant.</p>
+<p>The catch: inline style <strong>cannot add text</strong>. You would get a highlighted corner with no hint
+in it — visibly weaker, but not nothing. Having that fallback identified in advance is what made it safe to
+proceed quickly.</p>
+</div></details>
+</section>
+
+<section class="scene">
+<span class="beat">The gotcha</span>
+<h2 id="s3">Two of them, and the second is nastier<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+
+<ul class="hunt">
+<li data-r="half"><span class="mark">1</span><div><p class="h-t">Re-entry stacks duplicate stylesheets</p>
+<p class="h-d">Page entry can fire more than once in a session. Without the id guard you append another
+<code>&lt;style&gt;</code> every time. Rarely visible, always wrong, and it compounds quietly.</p></div></li>
+<li data-r="out"><span class="mark">2</span><div><p class="h-t">Stylesheet id collision</p>
+<p class="h-d">The guard checks for an element with your id. If <em>anything else</em> on the page already uses
+that id — another extension, another module, a delivered element — your guard sees it, concludes the
+stylesheet is present, and <strong>returns without injecting anything</strong>. Your CSS never lands. No
+error. Use a distinctive namespaced id, and do not assume a short generic one is free.</p></div></li>
+</ul>
+
+<div class="note warn"><span class="nt">Notice the pattern</span>
+<p>Three stories in a row now, and every failure mode is the same shape: <strong>it does not break loudly, it
+stops working quietly.</strong> Silent property writes, silently stacked stylesheets, a silently skipped
+injection. This is the characteristic failure signature of extending a delivered page, and it is why
+verification has to mean “I saw it change”.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The declaration</span>
+<h2 id="s4">Two limitations you state before you ship<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+
+<table>
+<thead><tr><th>Limitation</th><th>Impact</th><th>Honest position</th></tr></thead>
+<tbody>
+<tr><td><b>Page entry only</b></td><td>A re-render drops the class until the user reloads</td><td>Not solvable from an action chain. State it.</td></tr>
+<tr><td><b>Injected text is not translatable</b></td><td>The hint is hardcoded in one language, bypassing the product's translation machinery entirely</td><td>Acceptable for a single-language population. A <b>blocker</b> the day that pod serves a second language.</td></tr>
+</tbody>
+</table>
+
+<p>That second one deserves emphasis because it is easy to wave through. The whole platform has a
+translation framework, and injecting literal text steps outside it. It is fine right up until it is not, and
+by then it is embedded in a module nobody remembers.</p>
+
+<p>The upgrade risk was recorded as <strong>medium</strong>, with a specific reason: this styles a delivered
+component's structure. If Oracle restyles that component, the change breaks <em>silently rather than
+loudly</em> — a tinted corner that quietly stops being tinted. Nobody raises a defect for that. It just stops
+helping.</p>
+
+<figure class="shot-img"><a href="../assets/img/3.4-before-after-css.png" target="_blank" rel="noopener" title="Open full size"><img src="../assets/img/3.4-before-after-css.png" alt="The same component with and without the runtime stylesheet — the tinted, bordered element with its appended hint text." loading="lazy" decoding="async"></a><figcaption>The same component with and without the runtime stylesheet — the tinted, bordered element with its appended hint text.</figcaption></figure>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>An action chain that reaches <code>document</code> can create its own stylesheet at runtime — no CSS pipeline needed.</li><li>Probe before you build: one console line proves both that the property binds and that the target is in light DOM.</li><li>Guard injection by element id, and namespace that id. A collision makes your guard skip the injection silently.</li><li>If the target is in a shadow root, document-level CSS cannot reach it. Know that before you build, not after.</li><li>Injected text bypasses translation. Fine for one language, a blocker the moment there are two.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

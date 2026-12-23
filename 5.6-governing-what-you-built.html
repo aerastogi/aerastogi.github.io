@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Governance: Governing something that changes by itself · Learning Workspace</title>
+<meta name="description" content="The governance problem unique to agents — why the standard quarterly checklist misses it entirely, and the practical review that catches it.">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t5)" data-slug="governing-what-you-built">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 5</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#hcm-ai-detail">Oracle HCM AI in Detail</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>AI Governance: Governing something that changes by itself</h1>
+      <p class="lede">The governance problem unique to agents — why the standard quarterly checklist misses it entirely, and the practical review that catches it.</p>
+      <div class="doc-meta"><span class="chip mode-other">Governance</span><span class="chip risk-high">Compliance risk</span><span class="chip aud">Functional + PM</span></div>
+      <div class="story-meta"><span>⏱ 6 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>A thing that changes without a deployment</a></li><li><a href="#s1"><span class="n">02</span>Two completely different failure modes</a></li><li><a href="#s2"><span class="n">03</span>The question your checklist does not ask</a></li><li><a href="#s3"><span class="n">04</span>What to tell the works council</a></li><li><a href="#s4"><span class="n">05</span>What travelled across both halves</a></li></ol></nav>
+    
+<p class="opener">This is the last story because it is the one that outlives every build. Everything in this
+site eventually becomes something that has to be maintained across quarterly updates — and agents fail that
+test in a way nothing else does.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">A thing that changes without a deployment<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>Every governance process you have ever used assumes the same thing: software changes when someone
+changes it. Release notes, regression tests, change advisory boards, upgrade impact assessments &#8212;
+all of it is built around a deployment event.</p>
+<p>An agent breaks that assumption, and nothing in the standard toolkit is aimed at the gap.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>The extension failure mode</dt><dd>Your Visual Builder extension breaks when Oracle changes something it binds to. Loud, visible, and caught by a regression test. Unpleasant but conventional.</dd><dt>The agent failure mode</dt><dd>Your agent keeps running. Nothing errors. Its <em>behaviour</em> has shifted, because the model underneath it was updated. Silent, and invisible to every test that only checks for failure.</dd><dt>Behavioural regression</dt><dd>The thing you need to test for: not &#8220;did it work?&#8221; but &#8220;did it answer the same way it did last quarter?&#8221; Requires a stored set of cases and expected outputs.</dd><dt>The capability diff</dt><dd>A deliberate, periodic comparison of what the agent could do when approved against what it can do now. The nearest thing to an upgrade impact assessment that applies here.</dd><dt>Who owns it</dt><dd>Unresolved in most organisations. It is not application support, it is not the HR process owner, and it is not the integration team. Someone has to be named.</dd></dl></div>
+<p>None of this is exotic. It is simply a category of risk that existing processes were never
+designed to catch, and it needs saying out loud before an agent goes live.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The difference</span>
+<h2 id="s1">Two completely different failure modes<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+
+<div class="vs">
+<div class="bad"><h5>An extension after an update</h5>
+<p>It stops working. Possibly silently — but something a user relied on is no longer happening.</p>
+<p><b>You find out:</b> through testing, or a defect report.</p>
+<p><b>It is:</b> a regression. There is a process for regressions.</p></div>
+<div class="bad"><h5>An agent after an update</h5>
+<p>It works fine. It now does <em>more</em> than it did — more data, new capability, perhaps the ability to
+write where it previously only read.</p>
+<p><b>You find out:</b> you don't. Nothing failed.</p>
+<p><b>It is:</b> a compliance event with no owner.</p></div>
+</div>
+
+<p class="pull">An agent that gained edit capability in a quarterly update is a compliance event, not a
+regression.<small>And your regression process will not catch it, because nothing regressed.</small></p>
+
+<p>This is not hypothetical. Delivered agents changed in <em>every single quarter</em> of the agent wave.
+One feature users experience as a single assistant was enhanced, replaced by a successor, and the successor
+enhanced again — three consecutive quarters of change.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The gap</span>
+<h2 id="s2">The question your checklist does not ask<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+
+<div class="choose">
+<p class="q">Your quarterly update review asks, for every enabled agent: “does it still work?” What does that miss?</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>Nothing — working is what matters</span></button>
+<button class="opt" data-right="1"><span class="mk">B</span><span>Everything that matters here — it works <i>and</i> does more</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>B.</b> The agent passes the test. It also now reaches data it did not reach before, or performs an
+action you never described to your works council.</p>
+<p>The right second question is: <strong>what can it now do that it could not do last quarter?</strong></p>
+</div>
+</div>
+
+<p>So add a <strong>capability diff</strong> to the quarterly review, covering each enabled agent:</p>
+
+<table>
+<thead><tr><th>Check</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>Which business objects and fields can it now reach?</td><td>Scope of data is the core works-council question</td></tr>
+<tr><td>Can it write where it previously only read?</td><td>The single biggest change in character an agent can undergo</td></tr>
+<tr><td>Which tools are now attached?</td><td>A new tool is a new capability, whether or not you asked for one</td></tr>
+<tr><td>Have the delivered instructions changed?</td><td>Behaviour can shift without any capability changing</td></tr>
+<tr><td>Was the agent replaced by a successor?</td><td>A successor is a <i>new</i> agent that inherited a user base</td></tr>
+</tbody>
+</table>
+
+<p>Nobody produces this by default. It takes an afternoon per quarter and it is the artefact compliance
+stakeholders actually need.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The conversation</span>
+<h2 id="s3">What to tell the works council<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>Two things are true at once and both should be said.</p>
+
+<div class="note win"><span class="nt">The reassuring part — and it is genuinely reassuring</span>
+<p>Agents operate under the invoking user's own role-based access. An agent cannot show a manager data that
+manager could not already see. This is not a new data-access surface — it is a new <em>interface</em> to data
+people already have.</p>
+</div>
+
+<div class="note warn"><span class="nt">The part that needs a commitment</span>
+<p>What an agent does is not fixed. It can change in any quarterly update, without you requesting anything.
+So the honest commitment is not “it will only ever do X” — it is <strong>“we review what it can do every
+quarter, and here is the artefact that review produces.”</strong></p>
+<p>That is a promise you can actually keep. The first kind is not.</p>
+</div>
+
+<p>And keep the genuinely open questions visible rather than glossed: which models process the data and in
+which region, regional pod availability and feature lag, what triggers a platform fee, and whether agents
+migrate between environments or must be rebuilt. None is answerable from public documentation. Saying so is
+more credible than an answer you cannot source.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The close</span>
+<h2 id="s4">What travelled across both halves<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>Redwood and agents are different technologies with, it turns out, the same lessons.</p>
+
+<table>
+<thead><tr><th>In Redwood</th><th>In agents</th><th>The shared rule</th></tr></thead>
+<tbody>
+<tr><td>A property stored its value and did nothing</td><td>An attach failed and the task completed anyway</td><td><b>Verify the effect, not the call</b></td></tr>
+<tr><td>A two-minute console probe saved a build</td><td>A probe proved attachments were readable before designing on them</td><td><b>Probe before you build</b></td></tr>
+<tr><td>Four encodes of the wrong variable</td><td>Three layers of bug, only the last one real</td><td><b>Not converging means wrong variable</b></td></tr>
+<tr><td>Could not grow the grid — shrank the chrome</td><td>Could not move the response — removed what it collided with</td><td><b>Change an available variable</b></td></tr>
+<tr><td>“Not fixable in-house” — retracted</td><td>“Supervisors are deprecated” — corrected</td><td><b>Retract in writing</b></td></tr>
+<tr><td>Advanced mode documented as unsupported</td><td>Limits named with the layer that can do it</td><td><b>Say the inconvenient thing early</b></td></tr>
+</tbody>
+</table>
+
+<p class="pull">The technology changed completely. The method did not.
+<small>Probe before you build. Verify the effect. Record what did not work. Name the layer. Say the
+inconvenient thing first.</small></p>
+
+<p>That is the end of the journey — from a page whose layers decide what is possible, to an agent whose
+capabilities change underneath you. If one thing carries across all twenty-five stories, it is that knowing
+precisely where a platform stops is worth more than any workaround that survives a single quarter.</p>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>An extension breaks after an update. An agent keeps working and quietly does more. Only the first has a process.</li><li>Add a capability diff to the quarterly review: data reach, read vs write, attached tools, changed instructions, successor agents.</li><li>Agents run under the user's own access — that is genuinely reassuring and worth saying first.</li><li>Do not promise what an agent will always do. Promise the quarterly review that checks what it can do.</li><li>Keep open questions open. “We need to ask the vendor” is more credible than an answer you cannot source.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Four AI Layers: Four completely different things, one word · Learning Workspace</title>
+<meta name="description" content="Oracle tags every HCM feature it calls AI with one of four types. They are not interchangeable, and the difference decides what you can configure, what you can build, and what brea">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t4)" data-slug="four-things-called-ai">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 4</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#hcm-ai-basics">Oracle HCM AI — Basics</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>The Four AI Layers: Four completely different things, one word</h1>
+      <p class="lede">Oracle tags every HCM feature it calls AI with one of four types. They are not interchangeable, and the difference decides what you can configure, what you can build, and what breaks on upgrade.</p>
+      <div class="doc-meta"><span class="chip mode-other">AI Agent Studio</span><span class="chip risk-low">Foundations</span><span class="chip aud">Functional + technical</span></div>
+      <div class="story-meta"><span>⏱ 6 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>Where AI physically sits in Oracle HCM</a></li><li><a href="#s1"><span class="n">02</span>The four layers</a></li><li><a href="#s2"><span class="n">03</span>Why these get mixed up</a></li><li><a href="#s3"><span class="n">04</span>You cannot build an agentic app</a></li><li><a href="#s4"><span class="n">05</span>What to do with this on Monday</a></li></ol></nav>
+    
+<p class="opener">A stakeholder points at a feature list and asks whether we can use “the AI” for something.
+It is a completely fair question. It is also <em>four different questions</em>, with four different answers,
+and giving the wrong one costs either a subscription or a quarter.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">Where AI physically sits in Oracle HCM<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>&#8220;Can we use the AI for that?&#8221; is the most common question I get, and it cannot be
+answered as asked &#8212; because Oracle ships at least four unrelated things under that word. They have
+different licences, different enablement routes, different configuration surfaces and different limits.</p>
+<p>Before any of it, one piece of grounding that saves a great deal of confusion.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>Embedded AI features</dt><dd>Intelligence Oracle has already built into a delivered screen &#8212; a suggestion, a ranking, a match score. You switch it on and configure it within narrow bounds. You cannot change what it does.</dd><dt>Generative AI assistance</dt><dd>A large language model producing text inside a delivered flow: drafting a job description, summarising feedback. Oracle owns the prompt and the model. You control whether it appears.</dd><dt>Conversational / digital assistant</dt><dd>A chat surface where an employee asks a question in plain language and something answers or acts. The interaction model, not the intelligence.</dd><dt>AI Agent Studio</dt><dd>A development tool where <strong>you</strong> build the agent: you define the steps, the prompts, the tools it may call and the data it may touch. The only one of the four where the behaviour is yours.</dd><dt>Why the distinction is practical</dt><dd>Only the fourth is something you can be asked to build. The first three are enablement and configuration decisions. Scoping a request into the wrong one produces an estimate that is wrong by an order of magnitude.</dd></dl></div>
+<p>So the first move on any AI request is not technical. It is asking which of those four the person
+in front of you is actually picturing &#8212; and they will usually not know.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The taxonomy</span>
+<h2 id="s1">The four layers<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>I catalogued every HCM feature Oracle flags as AI — <strong>237 of them</strong> across 17 modules. Every
+one carries a type, and the type is the first thing to establish in any conversation.</p>
+
+<table>
+<thead><tr><th>Layer</th><th>Count</th><th>What it is</th><th>Can you build or extend it?</th></tr></thead>
+<tbody>
+<tr><td><b>AI agent</b></td><td><b>194</b></td><td>LLM-backed. Conversational, workflow or supervisor.</td><td><b>Yes</b> — in AI Agent Studio. Copy a template, edit instructions and tools.</td></tr>
+<tr><td><b>Predictive AI</b></td><td>27</td><td>Classical machine learning. Similar candidates, skill suggestions. Pre-dates the agent wave. No LLM.</td><td>No. Configuration only — on, off, thresholds.</td></tr>
+<tr><td><b>Agentic app</b></td><td>13</td><td>A packaged multi-agent workspace or command centre, delivered whole.</td><td>Limited. Consume as delivered.</td></tr>
+<tr><td><b>Governed runtime</b></td><td>3</td><td>Runs on a governed agentic execution runtime.</td><td>Governed by an operating envelope, not by Studio editing.</td></tr>
+</tbody>
+</table>
+
+<p class="pull">194 of 237 are AI agents.
+<small>Which means essentially all customer-side configuration effort lands in AI Agent Studio — not in
+Visual Builder, and not in a machine-learning project.</small></p>
+</section>
+
+<section class="scene">
+<span class="beat">The confusion</span>
+<h2 id="s2">Why these get mixed up<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+
+<div class="choose">
+<p class="q">“The system suggests similar candidates. Can we change how it decides what's similar?”</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>Yes — edit the agent's instructions in AI Agent Studio</span></button>
+<button class="opt" data-right="1"><span class="mk">B</span><span>No — that is predictive AI, not an agent</span></button>
+<button class="opt" data-right="0"><span class="mk">C</span><span>Yes — build a workflow agent to replace it</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>B.</b> Candidate similarity is classical machine learning that predates the agent wave entirely. There
+are no instructions to edit, because there is no language model involved. You get configuration switches and
+thresholds, and that is the whole surface.</p>
+<p>Answering A would commit you to something that does not exist. The feature list would not save you — both
+appear under the same “AI” heading.</p>
+</div>
+</div>
+
+<details class="deep"><summary>Predictive AI vs an agent, practically<span class="tag">how to tell</span></summary>
+<div class="deep-body">
+<p>The quickest tell is <strong>whether natural language is involved anywhere</strong>.</p>
+<ul>
+<li><strong>Predictive AI</strong> scores, ranks or suggests. It outputs a list or a number. There is no
+conversation and nothing to prompt. Behaviour is tuned, not instructed.</li>
+<li><strong>An agent</strong> is instructed in language and typically responds in language. It can read
+documents, call business objects and take actions.</li>
+</ul>
+<p>A second tell is the release date. Anything flagged as AI before the 25C release is almost certainly
+predictive.</p>
+</div></details>
+</section>
+
+<section class="scene">
+<span class="beat">The one that surprises people</span>
+<h2 id="s3">You cannot build an agentic app<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>This matters commercially, so it is worth stating bluntly. Agentic apps are Oracle-delivered packages. You
+consume them. You do not build one.</p>
+
+<p>I checked this carefully against the Agent Studio guide, because a client had understood otherwise. The
+term “agentic app” <strong>does not appear in the guide at all</strong>. What appears — repeatedly — is
+<em>agent team</em>. Studio builds exactly two constructs, both called agent teams:</p>
+
+<div class="vs">
+<div><h5>Agent team, type Workflow</h5>
+<p>A node graph. Deterministic control flow, with language-model steps as individual nodes. Executes
+transactions.</p></div>
+<div><h5>Agent team, type Supervisor</h5>
+<p>Orchestrates worker agents. Conversational routing.</p></div>
+</div>
+
+<p>There is no third. So when a requirement is described as “we want an agentic app for X”, the achievable
+translation is: <strong>an agent team, probably of type workflow, possibly surfaced as an app workspace.</strong>
+That distinction is in Track 5, where one gets built.</p>
+
+<div class="note warn"><span class="nt">Where I had to correct myself</span>
+<p>I previously recorded that supervisor agents were being wound down and should be avoided entirely. That was
+<strong>too broad</strong>, and I corrected it in writing.</p>
+<p>The Agent Studio guide contains a full chapter on creating custom supervisor-type agents plus several
+supervisor use-case patterns. The type is current and documented. What is actually deprecated is narrower:
+one specific delivered agent and one specific template. <strong>Avoid those two artifacts, not the type.</strong></p>
+<p>The lesson generalises: in a space moving this fast, a conclusion drawn two releases ago needs re-checking
+before you act on it.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The practical read</span>
+<h2 id="s4">What to do with this on Monday<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<ol class="steps">
+<li><b>Establish the type before anything else</b><p>Agent, predictive, packaged app or governed runtime. The
+answer changes who does the work and whether a subscription is involved.</p></li>
+<li><b>Never demo from the feature catalogue</b><p>Appearing in the catalogue does not mean it is live in your
+pod. Almost everything ships off. Demo from a pod you have personally verified — this has its own story in
+this track.</p></li>
+<li><b>Translate “agentic app” into “agent team”</b><p>Early, and in front of the people writing the
+requirement.</p></li>
+<li><b>Re-check anything you concluded more than two releases ago</b><p>Including your own notes. Especially
+your own notes.</p></li>
+</ol>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>Four layers hide behind one word: AI agent (194), predictive AI (27), agentic app (13), governed runtime (3).</li><li>Only the agent layer is buildable by customers, and AI Agent Studio is where that effort lands.</li><li>Predictive AI has no instructions to edit — there is no language model in it. Configuration only.</li><li>You cannot build an agentic app. Studio builds agent teams: type workflow or type supervisor. There is no third.</li><li>In a space moving this fast, re-verify conclusions older than two releases — including your own.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JET Components: It stored the value. It just didn't do anything. · Learning Workspace</title>
+<meta name="description" content="The single most useful technical finding of the whole programme — why a property can accept a value, read back perfectly, and have no effect at all, and what that means for how you">
+<meta name="color-scheme" content="light dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="../index.html">Home</a>
+      <a href="../learn/index.html" class="on">Learning journey</a>
+      <a href="../index.html#about" class="hide-sm">About</a>
+      <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<div class="progress"></div>
+<div class="wrap doc" style="--tc:var(--t3)" data-slug="silent-property-failure">
+  <aside class="doc-rail">
+    <div class="rail-label">On this page</div>
+    <ol class="toc"></ol>
+    <div class="rail-label">Track 3</div>
+    <ol data-lw="rail"></ol>
+  </aside>
+  <article class="doc-body story">
+    <div class="crumb"><a href="index.html">Learning journey</a><span class="sep">›</span><a href="index.html#redwood-advanced">Advanced Redwood</a><span class="sep">›</span><span data-lw="id">…</span></div>
+    <div class="doc-head">
+      <h1>JET Components: It stored the value. It just didn't do anything.</h1>
+      <p class="lede">The single most useful technical finding of the whole programme — why a property can accept a value, read back perfectly, and have no effect at all, and what that means for how you verify anything.</p>
+      <div class="doc-meta"><span class="chip mode-advanced">Advanced</span><span class="chip risk-high">Risk: silent failure</span><span class="chip aud">Technical</span></div>
+      <div class="story-meta"><span>⏱ 6 min read</span><span data-lw="marker"></span></div>
+    </div>
+    <nav class="jump" aria-label="Sections of this story"><span class="jump-label">In this story</span><ol><li><a href="#s0"><span class="n">01</span>Setting a property on a web component is not one operation</a></li><li><a href="#s1"><span class="n">02</span>Everything said it worked</a></li><li><a href="#s2"><span class="n">03</span>Two ways to write, one that notifies</a></li><li><a href="#s3"><span class="n">04</span>A shipped fix was using the risky route</a></li><li><a href="#s4"><span class="n">05</span>What counts as verification now</a></li></ol></nav>
+    
+<p class="opener">If you take one thing from this entire track, take this one. It cost days, it explained
+several unrelated mysteries at once, and it changed how I verify every change I make to a delivered
+component.</p>
+
+<section class="scene">
+<span class="beat">Start from zero</span>
+<h2 id="s0">Setting a property on a web component is not one operation<a class="anchor" href="#s0" aria-label="Link to this section">#</a></h2>
+<p>This is the most counter-intuitive idea in the whole track, and it explains a class of bug that
+will otherwise make no sense at all.</p>
+<p>A JET component is a <strong>custom element</strong> &#8212; a browser feature where a tag like
+<code>&lt;oj-data-grid&gt;</code> is backed by a JavaScript class. Such an element has two surfaces that
+look identical from the outside and behave completely differently.</p>
+<div class="primer"><span class="nt">The words this story uses</span><dl><dt>The property bag</dt><dd>A plain JavaScript object on the element. You can write any value to it and read the same value back immediately. Writing to it proves nothing about whether the component noticed.</dd><dt>The property <em>setter</em></dt><dd>A function the component defines, which runs when the property is set the way the component expects. This is what actually triggers validation, internal state updates and a re-render.</dd><dt>Why the difference bites</dt><dd>If you assign directly and the setter is bypassed, the value is stored and nothing happens. The element reports your value faithfully. The screen does not change. No error is raised anywhere.</dd><dt><code>setProperty()</code></dt><dd>The method the component publishes for exactly this purpose. It goes through the setter. It is almost always what you should be calling.</dd><dt>Upgrade position</dt><dd>Documented properties set through the documented method are the defensible end of Advanced mode. Direct assignment to internals is a bet on Oracle not refactoring.</dd></dl></div>
+<p>So &#8220;I set it, I read it back, it was correct, nothing happened&#8221; is not a paradox. It
+is the expected outcome of writing to the wrong surface &#8212; and the hardest part was accepting that a
+successful read proved nothing.</p>
+</section>
+
+<section class="scene">
+<span class="beat">The setup</span>
+<h2 id="s1">Everything said it worked<a class="anchor" href="#s1" aria-label="Link to this section">#</a></h2>
+<p>The goal was to select every row in a delivered grid programmatically. The component has a
+<code>selection</code> property. So:</p>
+
+<div class="codeblock"><span class="lang">console</span><pre><code>grid.selection = [{ startIndex: { row: 0 }, endIndex: { row: 10 } }];
+
+// read it back:
+JSON.stringify(grid.selection)
+// → [{"startIndex":{"row":0},"endIndex":{"row":10}}]</code></pre></div>
+
+<p>The value was accepted. It read back exactly as written. By every test I would normally apply, that
+change had been made.</p>
+
+<p><strong>The grid did not react.</strong> No rows highlighted. No selection counter. Nothing at all. And
+no error — not a warning, not a console message. Silence.</p>
+
+<div class="choose">
+<p class="q">The property holds the right value and the UI shows nothing. What is your first theory?</p>
+<div class="opts">
+<button class="opt" data-right="0"><span class="mk">A</span><span>The value format is subtly wrong</span></button>
+<button class="opt" data-right="0"><span class="mk">B</span><span>Selection is read-only and the write is being ignored</span></button>
+<button class="opt" data-right="1"><span class="mk">C</span><span>The value arrived, but nothing told the component to look at it</span></button>
+</div>
+<div class="verdict" hidden>
+<p><b>C.</b> And it is counter-intuitive, because in plain JavaScript setting a property <em>is</em> the whole
+operation. With a web component, setting the value and notifying the component are two different things, and
+one of them was not happening.</p>
+</div>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The finding</span>
+<h2 id="s2">Two ways to write, one that notifies<a class="anchor" href="#s2" aria-label="Link to this section">#</a></h2>
+<p>The same write, through the component's own property API, worked immediately:</p>
+
+<div class="vs">
+<div class="bad"><h5>Direct assignment</h5>
+<div class="codeblock"><pre><code>grid.selection = [...];</code></pre></div>
+<p>Value stored. Reads back correctly. <strong>Component never reacts.</strong> No error.</p></div>
+<div class="good"><h5>The property API</h5>
+<div class="codeblock"><pre><code>grid.setProperty("selection", [...]);</code></pre></div>
+<p>Value stored, <strong>and the change-notification machinery fires.</strong> The grid re-renders. The
+counter updates.</p></div>
+</div>
+
+<p class="pull"><code>setProperty</code> triggers the component's change notification. Direct assignment
+does not.<small>The value is in both cases correct. Only one of them tells the component to do anything
+about it.</small></p>
+
+<details class="reveal"><summary>Why this is state-dependent — and therefore worse than it looks</summary>
+<div class="reveal-body">
+<p>Here is the part that makes this genuinely dangerous. Earlier in the same investigation, direct assignment
+<em>had</em> appeared to work. I had an observation of the UI responding to it.</p>
+<p>The explanation: that observation came immediately after a <strong>manual</strong> row selection. The grid
+was already actively tracking selection at that moment, so it happened to pick up the assigned value.</p>
+<p>So direct assignment does not fail consistently. It fails <strong>depending on what the user did
+beforehand</strong>. Which means a test can pass, repeatedly, and the same code can fail in production for a
+user who took a different path through the page. This is close to the worst failure profile a defect can
+have.</p>
+</div></details>
+</section>
+
+<section class="scene">
+<span class="beat">The consequence</span>
+<h2 id="s3">A shipped fix was using the risky route<a class="anchor" href="#s3" aria-label="Link to this section">#</a></h2>
+<p>The implemented fix from <a class="xref" href="3.1-crossing-into-advanced.html">the previous story</a> — the one that worked — used direct assignment to write a
+composite property object.</p>
+
+<p>It worked. It had been tested. And it was now using a write mechanism that had been <em>demonstrated to
+fail silently and state-dependently on that exact component</em>. The recommendation was unambiguous: switch
+every property write to <code>setProperty</code>.</p>
+
+<div class="note win"><span class="nt">A bonus that made the code simpler</span>
+<p><code>setProperty</code> accepts a dot path, and a dot path <strong>touches only that leaf</strong>:</p>
+<div class="codeblock"><pre><code>grid.setProperty("header.row.label.className", HINT_CLASS);</code></pre></div>
+<p>Which makes the entire “spread carefully so you do not wipe out Oracle's other sub-properties” problem
+disappear. The earlier code had a comment warning that omitting one spread would break the header
+alignment. With a dot path there is nothing to spread and nothing to break.</p>
+<p>Safer <em>and</em> shorter. That combination is rare enough to be worth noticing.</p>
+</div>
+</section>
+
+<section class="scene">
+<span class="beat">The rule</span>
+<h2 id="s4">What counts as verification now<a class="anchor" href="#s4" aria-label="Link to this section">#</a></h2>
+<p>This finding changed my definition of “verified”, permanently.</p>
+
+<div class="vs">
+<div class="bad"><h5>Not verification</h5>
+<ul><li>The property reads back correctly</li><li>No error was thrown</li><li>It worked when I tried it once</li>
+<li>The code is obviously correct</li></ul></div>
+<div class="good"><h5>Verification</h5>
+<ul><li>Something <strong>visibly changed on screen</strong></li><li>…from a clean page load</li>
+<li>…without a manual interaction first</li><li>…and it still works after a different path through the page</li></ul></div>
+</div>
+
+<p class="pull">Any property write not verified to produce a <em>visible</em> effect is unproven — regardless
+of what reading the property back suggests.</p>
+
+<p>And keep your proof and your implementation on the same API. The original feasibility proof used
+<code>setProperty</code>; the implementation drifted to direct assignment. Everything that followed came from
+that gap.</p>
+</section>
+
+    <section class="takeaway"><h3>What to carry away</h3><ul><li>Use <code>setProperty</code> on JET components, never direct assignment. Assignment stores the value without notifying the component.</li><li>Direct assignment fails <em>state-dependently</em> — it can pass a test and fail in production for a user who took a different path.</li><li>Reading a property back is not verification. Only a visible change on screen is.</li><li>A dot path in <code>setProperty</code> touches a single leaf, which removes the whole class of “preserve the other sub-properties” bugs.</li><li>Keep your feasibility proof and your implementation on the same API. Drift between them is where defects live.</li></ul></section>
+    <section class="related" data-lw="related" hidden><h3>Related stories</h3>
+      <div class="rel-grid"></div></section>
+    <nav class="pager" data-lw="pager"></nav>
+  </article>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Abhishek Rastogi · Learning Workspace</span>
+    <span>Built with curiosity. Shared with purpose.</span>
+  </div>
+</footer>
+<script src="../assets/js/manifest.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>
