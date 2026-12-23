@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learning journey · Learning Workspace</title>
-<meta name="description" content="A guided journey from Oracle Redwood fundamentals to Oracle HCM AI agents, told through real implementation stories.">
+<title>Abhishek Rastogi · Learning Workspace</title>
+<meta name="description" content="Real-world Oracle HCM Redwood and Oracle HCM AI implementation stories — an interactive learning journey from fundamentals to custom AI agents.">
 <meta name="color-scheme" content="light dark">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="assets/css/site.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📘</text></svg>">
 
 </head>
@@ -17,68 +17,123 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="../index.html">Abhishek Rastogi<span class="dot">.</span></a>
+    <a class="brand" href="index.html">Abhishek Rastogi<span class="dot">.</span></a>
     <nav class="nav">
-      <a href="../index.html">Home</a>
-      <a href="../learn/index.html" class="on">Learning journey</a>
-      <a href="../index.html#about" class="hide-sm">About</a>
+      <a href="index.html" class="on">Home</a>
+      <a href="learn/index.html">Learning journey</a>
+      <a href="index.html#about" class="hide-sm">About</a>
       <button class="theme-btn" type="button" aria-label="Switch theme">☀</button>
     </nav>
   </div>
 </header>
 <main id="main">
-<section class="hero" style="padding-bottom:28px">
+<section class="hero">
   <div class="wrap">
-    <span class="eyebrow">The learning journey</span>
-    <h1>It starts with a first Redwood page. It hasn't stopped there.</h1>
-    <p class="lede">Short stories, in order, and still being added. Each one is a real problem
-    from a real enterprise HCM programme — what it looked like, what I tried, what went wrong,
-    and what I would do differently. No vendor brochure, no generic documentation.</p>
+    <span class="eyebrow">Learning · Exploring · Experimenting · Sharing</span>
+    <h1>What an Oracle HCM Redwood transition actually teaches you.</h1>
+    <p class="lede">I spent a long time moving a large enterprise HCM landscape onto Redwood, and
+    then building agentic applications on top of it. This is the part that never makes it into the
+    documentation: the dead ends, the silent failures, the moment the supported mode ran out, and the
+    handful of findings that changed how I work.</p>
+    <div class="btn-row">
+      <a class="btn" href="learn/index.html">Start the journey →</a>
+      <a class="btn ghost" href="#about">Who I am</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>25</b><span>Stories published</span></div>
+      <div class="stat"><b>5</b><span>Tracks, basics → advanced</span></div>
+      <div class="stat"><b>237</b><span>HCM AI features mapped</span></div>
+      <div class="stat"><b>0</b><span>Generic brochure slides</span></div>
+    </div>
   </div>
 </section>
-<div class="wrap section" style="padding-top:18px">
-<section class="track-block" id="redwood-basics" style="--tc:var(--t1)">
-  <header>
-    <span class="tnum">Track 1</span>
-    <h2>Redwood Basics</h2>
-    <span class="meta">3 of 3 published</span>
-  </header>
-  <p class="muted" style="max-width:68ch;margin-top:-6px">What Redwood actually is, the three layers you are allowed to touch, and the one feature that quietly replaced a pile of embedded reports.</p>
-  <div class="topic-grid"><a class="topic-card" href="1.1-what-redwood-really-is.html"><span class="id">1.1</span><h4>Redwood Architecture: Redwood is not a new look. It is a new machine.</h4><p>A manager watched the demo for four seconds and said “so you changed the colours”. Underneath, every layer of the stack had been replaced.</p></a><a class="topic-card" href="1.2-three-doors.html"><span class="id">1.2</span><h4>Express vs Advanced: Three doors, and only one is supported</h4><p>Halfway through a build, a line in Oracle's own documentation changed the whole risk conversation.</p></a><a class="topic-card" href="1.3-guided-journeys.html"><span class="id">1.3</span><h4>Guided Journeys: The feature that quietly replaced the help documents</h4><p>Nobody reads the PDF attached to the page. They do read the three lines sitting on it.</p></a></div>
-</section><section class="track-block" id="redwood-detail" style="--tc:var(--t2)">
-  <header>
-    <span class="tnum">Track 2</span>
-    <h2>Redwood in Detail</h2>
-    <span class="meta">4 of 4 published</span>
-  </header>
-  <p class="muted" style="max-width:68ch;margin-top:-6px">How a full enterprise transition was actually planned, configured, tested and defended — and the exact point where the supported mode ran out of road.</p>
-  <div class="topic-grid"><a class="topic-card" href="2.1-anatomy-of-a-transition.html"><span class="id">2.1</span><h4>Transition Planning: What a transition looks like from the inside</h4><p>Not a big bang. A few hundred switches, flipped in a deliberate order, each one dragging a tail of work behind it.</p></a><a class="topic-card" href="2.2-express-in-practice.html"><span class="id">2.2</span><h4>Page Properties: The day I stopped assuming and ran the test</h4><p>I was certain a property was a dropdown with a fixed list. It was a free-text field. Everything after that assumption was wrong.</p></a><a class="topic-card" href="2.3-reading-a-page-you-didnt-build.html"><span class="id">2.3</span><h4>Helper Tool &amp; DevTools: Reading a page you didn't build</h4><p>Two tools, two different kinds of truth. Use the wrong one and you will confidently describe a page that doesn't exist.</p></a><a class="topic-card" href="2.4-the-simulator-lied.html"><span class="id">2.4</span><h4>Mobile &amp; Device Testing: The simulator lied to me</h4><p>It did not reproduce on desktop. It did not reproduce in the emulator. It happened on the phone, sometimes.</p></a></div>
-</section><section class="track-block" id="redwood-advanced" style="--tc:var(--t3)">
-  <header>
-    <span class="tnum">Track 3</span>
-    <h2>Advanced Redwood</h2>
-    <span class="meta">7 of 7 published</span>
-  </header>
-  <p class="muted" style="max-width:68ch;margin-top:-6px">Action chains, shadow DOM, silent property failures and a crash inside Oracle's own code. Six investigations, told as they happened.</p>
-  <div class="topic-grid"><a class="topic-card" href="3.1-crossing-into-advanced.html"><span class="id">3.1</span><h4>Advanced Mode: The day I had to retract “impossible”</h4><p>I had written it down, reasoned it through and told people. Then somebody built it and it worked.</p></a><a class="topic-card" href="3.2-action-chains-in-anger.html"><span class="id">3.2</span><h4>Action Chains: The action chain that worked, and the review that fixed it</h4><p>It ran. It did the right thing. And four separate details in it were quietly wrong.</p></a><a class="topic-card" href="3.3-silent-property-failure.html"><span class="id">3.3</span><h4>JET Components: It stored the value. It just didn't do anything.</h4><p>I set the property. I read it back. It was correct. Nothing happened on screen.</p></a><a class="topic-card" href="3.4-css-from-an-action-chain.html"><span class="id">3.4</span><h4>CSS &amp; Styling: Styling a page with no stylesheet</h4><p>“There's no way to apply CSS at the page level here.” There was — the chain could write the stylesheet itself.</p></a><a class="topic-card" href="3.5-light-dom-shadow-dom-and-a-crash.html"><span class="id">3.5</span><h4>Shadow DOM: I called Oracle's own function and it crashed</h4><p>The handler was reachable. Invoking it threw a TypeError from inside delivered code — and that told us why phones behave differently.</p></a><a class="topic-card" href="3.6-har-driven-root-cause.html"><span class="id">3.6</span><h4>HAR Analysis: Eight hypotheses, seven wrong</h4><p>A video showed a black screen. Getting to the real cause took eight theories, four encodes and two network traces.</p></a><a class="topic-card" href="3.7-knowing-when-to-stop.html"><span class="id">3.7</span><h4>Supported vs Possible: Knowing when to stop</h4><p>The most valuable sentence I wrote all year was “this cannot be done at this layer, and here is the layer that can.”</p></a></div>
-</section><section class="track-block" id="hcm-ai-basics" style="--tc:var(--t4)">
-  <header>
-    <span class="tnum">Track 4</span>
-    <h2>Oracle HCM AI — Basics</h2>
-    <span class="meta">5 of 5 published</span>
-  </header>
-  <p class="muted" style="max-width:68ch;margin-top:-6px">237 AI features, four completely different layers behind one word, and where AI Agent Studio belongs in a decision framework that was built before it existed.</p>
-  <div class="topic-grid"><a class="topic-card" href="4.1-four-things-called-ai.html"><span class="id">4.1</span><h4>The Four AI Layers: Four completely different things, one word</h4><p>“Can we use the AI for that?” is unanswerable until you know which of four things they mean.</p></a><a class="topic-card" href="4.2-the-curve-is-the-story.html"><span class="id">4.2</span><h4>AI Release Curve: The curve is the story</h4><p>A handful of features for four years, then 54 in a single release. That shape should change your plan.</p></a><a class="topic-card" href="4.3-which-agent-type.html"><span class="id">4.3</span><h4>Agent Types: Which kind of agent should this be?</h4><p>Three types, and the wrong choice shows up months later as a thing you cannot change.</p></a><a class="topic-card" href="4.4-nothing-is-on-by-default.html"><span class="id">4.4</span><h4>AI Enablement: Nothing is on by default</h4><p>The first step in enabling AI is a support request to the vendor. Not a switch. Put it on the critical path.</p></a><a class="topic-card" href="4.5-the-fifth-lane.html"><span class="id">4.5</span><h4>Decision Framework: The framework needed a fifth lane</h4><p>Agents do not fit anywhere in a four-bucket decision framework. They sit above Advanced mode, not below it.</p></a></div>
-</section><section class="track-block" id="hcm-ai-detail" style="--tc:var(--t5)">
-  <header>
-    <span class="tnum">Track 5</span>
-    <h2>Oracle HCM AI in Detail</h2>
-    <span class="meta">6 of 6 published</span>
-  </header>
-  <p class="muted" style="max-width:68ch;margin-top:-6px">Inside AI Agent Studio: nodes, tools, business objects, journeys — and one custom agentic app built end to end, including everything the platform refused to do.</p>
-  <div class="topic-grid"><a class="topic-card" href="5.1-inside-agent-studio.html"><span class="id">5.1</span><h4>Agent Studio Internals: Inside the workflow: nodes, variables and a graph</h4><p>The word “agent” suggests something that decides. A workflow agent is mostly a flowchart with one clever node in it.</p></a><a class="topic-card" href="5.2-the-tool-belt.html"><span class="id">5.2</span><h4>Agent Tools: The tool belt — and the one that changes the economics</h4><p>An agent can write to HCM records without a single line of integration code. That is the headline.</p></a><a class="topic-card" href="5.3-building-a-request-workspace.html"><span class="id">5.3</span><h4>Building an Agentic App: Building a request workspace, end to end</h4><p>Thirteen pieces of client feedback. Eleven delivered, two workarounds, two refusals. This is what that actually looked like.</p></a><a class="topic-card" href="5.4-journeys-meet-agents.html"><span class="id">5.4</span><h4>Journeys + Agents: Where the agent meets the journey</h4><p>There is no server-side store. Everything the approval needs has to travel on the task itself.</p></a><a class="topic-card" href="5.5-what-the-platform-wont-do.html"><span class="id">5.5</span><h4>AI Platform Limits: What the platform won't do</h4><p>The most useful page in my notes was the list of things I had proven impossible — each one naming the layer that could do it.</p></a><a class="topic-card" href="5.6-governing-what-you-built.html"><span class="id">5.6</span><h4>AI Governance: Governing something that changes by itself</h4><p>Your extension breaks when the vendor changes it. Your agent keeps working and changes what it is. Only one of those has a process.</p></a></div>
+
+<section class="section" id="explore">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Five tracks, one path</h2>
+      <p class="muted">Read them in order and they build on each other. Jump straight to a track if you
+      already know the ground.</p>
+    </div>
+    <div class="tracks"><a class="track-card" href="learn/1.1-what-redwood-really-is.html" style="--tc:var(--t1)">
+  <span class="num">1</span>
+  <div>
+    <h3>Redwood Basics</h3>
+    <p>What Redwood actually is, the three layers you are allowed to touch, and the one feature that quietly replaced a pile of embedded reports.</p>
+    <ul class="topic-peek"><li>Redwood Architecture: Redwood is not a new look. It is a new machine.</li><li>Express vs Advanced: Three doors, and only one is supported</li><li>Guided Journeys: The feature that quietly replaced the help documents</li></ul>
+  </div>
+  <span class="count">3 of 3 live</span>
+</a><a class="track-card" href="learn/2.1-anatomy-of-a-transition.html" style="--tc:var(--t2)">
+  <span class="num">2</span>
+  <div>
+    <h3>Redwood in Detail</h3>
+    <p>How a full enterprise transition was actually planned, configured, tested and defended — and the exact point where the supported mode ran out of road.</p>
+    <ul class="topic-peek"><li>Transition Planning: What a transition looks like from the inside</li><li>Page Properties: The day I stopped assuming and ran the test</li><li>Helper Tool &amp; DevTools: Reading a page you didn't build</li><li>Mobile &amp; Device Testing: The simulator lied to me</li></ul>
+  </div>
+  <span class="count">4 of 4 live</span>
+</a><a class="track-card" href="learn/3.1-crossing-into-advanced.html" style="--tc:var(--t3)">
+  <span class="num">3</span>
+  <div>
+    <h3>Advanced Redwood</h3>
+    <p>Action chains, shadow DOM, silent property failures and a crash inside Oracle's own code. Six investigations, told as they happened.</p>
+    <ul class="topic-peek"><li>Advanced Mode: The day I had to retract “impossible”</li><li>Action Chains: The action chain that worked, and the review that fixed it</li><li>JET Components: It stored the value. It just didn't do anything.</li><li>CSS &amp; Styling: Styling a page with no stylesheet</li></ul>
+  </div>
+  <span class="count">7 of 7 live</span>
+</a><a class="track-card" href="learn/4.1-four-things-called-ai.html" style="--tc:var(--t4)">
+  <span class="num">4</span>
+  <div>
+    <h3>Oracle HCM AI — Basics</h3>
+    <p>237 AI features, four completely different layers behind one word, and where AI Agent Studio belongs in a decision framework that was built before it existed.</p>
+    <ul class="topic-peek"><li>The Four AI Layers: Four completely different things, one word</li><li>AI Release Curve: The curve is the story</li><li>Agent Types: Which kind of agent should this be?</li><li>AI Enablement: Nothing is on by default</li></ul>
+  </div>
+  <span class="count">5 of 5 live</span>
+</a><a class="track-card" href="learn/5.1-inside-agent-studio.html" style="--tc:var(--t5)">
+  <span class="num">5</span>
+  <div>
+    <h3>Oracle HCM AI in Detail</h3>
+    <p>Inside AI Agent Studio: nodes, tools, business objects, journeys — and one custom agentic app built end to end, including everything the platform refused to do.</p>
+    <ul class="topic-peek"><li>Agent Studio Internals: Inside the workflow: nodes, variables and a graph</li><li>Agent Tools: The tool belt — and the one that changes the economics</li><li>Building an Agentic App: Building a request workspace, end to end</li><li>Journeys + Agents: Where the agent meets the journey</li></ul>
+  </div>
+  <span class="count">6 of 6 live</span>
+</a></div>
+  </div>
 </section>
-</div>
+
+<section class="section" id="about" style="background:var(--bg-elev);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <div class="section-head"><h2>Hello, I'm Abhishek Rastogi</h2></div>
+    <div class="narrow">
+      <p>Welcome to my little corner of the internet, where curiosity meets experience and learning
+      never really stops.</p>
+      <p>I work on Oracle Cloud HCM — functional configuration at one end, Redwood and Visual Builder
+      extensions at the other, and more recently Oracle AI Agent Studio. Most of what I know came from
+      problems that did not have a documented answer. Some things worked beautifully, others took a few
+      attempts, and a few taught me more than I expected.</p>
+      <p>This workspace is where I bring those experiences together and write them down: practical
+      insights, technical discoveries, the challenges I ran into, the solutions that held, and the
+      lessons worth passing on. Everything here is anonymised — no client names, no project names, no
+      system identifiers. The technical substance is exactly as it happened.</p>
+      <p>The idea is simple: learn something, try it out, figure it out, share it. If something here
+      helps you solve a problem, discover a new approach, or simply sparks an idea, then this workspace
+      has done its job.</p>
+      <p class="muted small">A note on honesty: several of these stories end in <em>“this cannot be done
+      at this layer”</em>. Those are the useful ones. Knowing where a platform stops is worth more than a
+      workaround that breaks next quarter.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="closing">
+  <div class="wrap center">
+    <h2>Learn. Apply. Share. Grow.</h2>
+    <p class="muted narrow" style="margin:0 auto">Because knowledge becomes more valuable when it is
+    shared — and far more valuable when it includes the parts that did not work.
+    Let’s keep learning, one experience at a time.</p>
+    <div class="btn-row" style="justify-content:center">
+      <a class="btn" href="learn/index.html">Open the learning journey →</a>
+    </div>
+  </div>
+</section>
 </main>
 <footer class="site-footer">
   <div class="wrap">
@@ -86,7 +141,7 @@
     <span>Built with curiosity. Shared with purpose.</span>
   </div>
 </footer>
-<script src="../assets/js/manifest.js"></script>
-<script src="../assets/js/site.js"></script>
+<script src="assets/js/manifest.js"></script>
+<script src="assets/js/site.js"></script>
 </body>
 </html>
